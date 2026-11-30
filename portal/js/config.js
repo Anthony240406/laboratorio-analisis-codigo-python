@@ -1,3 +1,3 @@
 window.PORTAL_CONFIG = Object.freeze({
-  streamlitUrl: ""
+  streamlitUrl: "https://drvzudyt85kmiuu97crr7j.streamlit.app/"
 });
