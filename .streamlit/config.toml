@@ -1,0 +1,22 @@
+[theme]
+base = "light"
+primaryColor = "#2563EB"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#E9F0FA"
+textColor = "#102A43"
+borderColor = "#CBD5E1"
+codeBackgroundColor = "#0B1B33"
+codeTextColor = "#F5F9FF"
+font = "system-ui, -apple-system, 'Segoe UI', sans-serif"
+codeFont = "'Cascadia Code', 'Consolas', 'Courier New', monospace"
+baseRadius = "0.5rem"
+showWidgetBorder = true
+paddingTop = "1.5rem"
+paddingBottom = "2rem"
+
+[theme.sidebar]
+backgroundColor = "#0B1B33"
+secondaryBackgroundColor = "#12305A"
+textColor = "#F5F9FF"
+primaryColor = "#60A5FA"
+borderColor = "#1E40AF"

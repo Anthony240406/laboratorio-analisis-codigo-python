@@ -1,0 +1,29 @@
+# Entornos virtuales
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Archivos temporales
+*.log
+.DS_Store
+
+# Variables privadas y credenciales
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Resultados privados
+reports/*
+!reports/.gitkeep
+
+# Modelos y datos privados
+models/*.joblib
+models/*.pkl
+data/private/

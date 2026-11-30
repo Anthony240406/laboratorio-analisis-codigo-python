@@ -1,0 +1,1 @@
+Este archivo no es código Python y no debe aceptarse como entrada.
