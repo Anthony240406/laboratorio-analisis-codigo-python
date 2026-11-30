@@ -3,10 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Portal de acceso y guía rápida del prototipo local de análisis estático de código Python.">
-  <meta name="color-scheme" content="dark light">
-  <title>Portal · Auditor de código Python</title>
+  <meta name="description" content="Documentación técnica del laboratorio de análisis automatizado de código Python: arquitectura, motores, reglas, guía de uso, validación y referencias.">
+  <meta name="color-scheme" content="light">
+  <title>Laboratorio de análisis automatizado de código Python · Documentación técnica</title>
   <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
   <script src="js/config.js" defer></script>
   <script src="js/main.js" defer></script>
@@ -14,181 +17,816 @@
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
+  <div class="reading-progress" aria-hidden="true">
+    <span id="reading-progress-bar"></span>
+  </div>
+
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="#inicio" aria-label="Inicio del portal">
+      <a class="brand" href="#01-presentacion" aria-label="Ir a la presentación del portal">
         <span class="brand-mark" aria-hidden="true">AP</span>
         <span class="brand-text">
-          <strong>Auditor</strong>
-          <span>código Python</span>
+          <strong>Laboratorio</strong>
+          <span>análisis estático de Python</span>
         </span>
       </a>
-      <nav class="site-nav" aria-label="Navegación principal">
-        <a href="#motores">Motores</a>
-        <a href="#flujo">Flujo</a>
-        <a href="#acceso">Acceso</a>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
+        <span aria-hidden="true">☰</span>
+        Menú
+      </button>
+      <nav class="site-nav" id="primary-nav" aria-label="Navegación principal">
+        <a href="#02-contexto">Contexto</a>
+        <a href="#07-arquitectura">Arquitectura</a>
+        <a href="#08-esquema-hallazgos">Motores</a>
+        <a href="#14-guias">Guía</a>
+        <a href="#15-validacion">Validación</a>
+        <a href="#16-referencias">Referencias</a>
       </nav>
-      <span class="header-state" id="header-state">URL pendiente</span>
+      <span class="header-state" id="header-state">Comprobando enlace…</span>
     </div>
   </header>
 
-  <main id="contenido">
-    <section class="console" id="inicio" aria-labelledby="console-title">
-      <div class="console-copy">
-        <p class="kicker">Consola de acceso · laboratorio local</p>
-        <h1 id="console-title">Auditoría estática de código Python, sin ejecutar una sola línea.</h1>
-        <p class="lede">Pega código, sube archivos o un ZIP. El prototipo devuelve hallazgos explicables de indicios de IA, errores estáticos y malas prácticas, con informes descargables.</p>
-        <div class="actions">
-          <button class="button" type="button" id="open-prototype" data-launch disabled aria-describedby="access-status">
-            Abrir prototipo
-            <span aria-hidden="true">→</span>
-          </button>
-          <a class="text-link" href="#acceso">Ver configuración del enlace</a>
-        </div>
-        <p class="access-status" id="access-status" role="status" aria-live="polite">El botón se activará cuando se publique la URL pública de Streamlit.</p>
-      </div>
-
-      <div class="console-flow" aria-label="Flujo de análisis del prototipo">
-        <div class="flow-head">
-          <span>flujo de análisis</span>
-          <span class="flow-dot" aria-hidden="true"></span>
-        </div>
-        <ol class="flow-list">
-          <li>
-            <span class="flow-step">entrada</span>
-            <span class="flow-value">editor · archivos .py · ZIP</span>
-          </li>
-          <li>
-            <span class="flow-step">motores</span>
-            <span class="flow-value">AST · Ruff · Bandit · Radon</span>
-          </li>
-          <li>
-            <span class="flow-step">salida</span>
-            <span class="flow-value">hallazgos filtrables · JSON · CSV</span>
-          </li>
+  <div class="page-shell">
+    <aside class="toc-shell" id="toc-shell" aria-label="Índice de contenidos">
+      <button class="toc-toggle" id="toc-toggle" type="button" aria-expanded="false" aria-controls="toc-list">
+        <span>Índice de contenidos</span>
+        <span aria-hidden="true">▾</span>
+      </button>
+      <nav class="toc" id="toc-list">
+        <p class="toc-title">Contenido</p>
+        <ol>
+          <li><a href="#01-presentacion">01 · Presentación</a></li>
+          <li><a href="#02-contexto">02 · Contexto y problema</a></li>
+          <li><a href="#03-marco">03 · Marco teórico</a></li>
+          <li><a href="#04-objetivos">04 · Objetivos</a></li>
+          <li><a href="#05-alcance">05 · Alcance y límites</a></li>
+          <li><a href="#06-metodologia">06 · Metodología</a></li>
+          <li><a href="#07-arquitectura">07 · Arquitectura</a></li>
+          <li><a href="#08-esquema-hallazgos">08 · Contrato de hallazgos</a></li>
+          <li><a href="#09-motor-ia">09 · Motor de indicios de IA</a></li>
+          <li><a href="#10-motor-errores">10 · Motor de errores</a></li>
+          <li><a href="#11-motor-practicas">11 · Motor de malas prácticas</a></li>
+          <li><a href="#12-interfaz">12 · Interfaz del prototipo</a></li>
+          <li><a href="#13-resultados">13 · Resultados e informes</a></li>
+          <li><a href="#14-guias">14 · Guía de uso y pruebas</a></li>
+          <li><a href="#15-validacion">15 · Validación</a></li>
+          <li><a href="#16-referencias">16 · Referencias</a></li>
         </ol>
-        <p class="flow-foot"><code>sin ejecución · sin envío externo</code></p>
-      </div>
-    </section>
-
-    <section class="section panel" id="motores" aria-labelledby="motores-title">
-      <div class="section-head">
-        <h2 id="motores-title">Tres motores, una sola lectura</h2>
-        <p>Cada motor devuelve hallazgos con la misma estructura: regla, ubicación, evidencia, recomendación y confianza.</p>
-      </div>
-      <div class="engine-list">
-        <article class="engine-row">
-          <div class="engine-name">
-            <h3>Errores del código</h3>
-            <span class="engine-origin">AST · Ruff · Bandit</span>
-          </div>
-          <div class="engine-detail">
-            <p>Detecta fallos de sintaxis, nombres no definidos, importaciones sin uso y patrones de seguridad.</p>
-            <ul class="rule-chips" aria-label="Reglas de errores">
-              <li><code>AST001</code></li>
-              <li><code>F401</code></li>
-              <li><code>F821</code></li>
-              <li><code>B307</code></li>
-              <li><code>B602</code></li>
-            </ul>
-          </div>
-        </article>
-        <article class="engine-row">
-          <div class="engine-name">
-            <h3>Malas prácticas</h3>
-            <span class="engine-origin">AST propio · Radon · Ruff</span>
-          </div>
-          <div class="engine-detail">
-            <p>Mide complejidad y mantenibilidad, y señala funciones extensas, nomenclatura pobre y bloques repetidos.</p>
-            <ul class="rule-chips" aria-label="Reglas de malas prácticas">
-              <li><code>BP001</code></li>
-              <li><code>BP007</code></li>
-              <li><code>RADON001</code></li>
-              <li><code>RADON002</code></li>
-            </ul>
-          </div>
-        </article>
-        <article class="engine-row">
-          <div class="engine-name">
-            <h3>Indicios de IA</h3>
-            <span class="engine-origin">Heurísticas · ML opcional</span>
-          </div>
-          <div class="engine-detail">
-            <p>Observa patrones estructurales y docstrings. Nunca afirma autoría: solo describe indicios o insuficiencia de información.</p>
-            <ul class="rule-chips" aria-label="Reglas de indicios de IA">
-              <li><code>AI000–AI009</code></li>
-              <li><code>indicios</code></li>
-              <li><code>sin indicios</code></li>
-              <li><code>insuficiente</code></li>
-            </ul>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section class="section panel section--quiet" id="flujo" aria-labelledby="flujo-title">
-      <div class="section-head">
-        <h2 id="flujo-title">Del archivo al informe</h2>
-        <p>El recorrido completo ocurre dentro del prototipo; este portal solo lo presenta y enlaza.</p>
-      </div>
-      <ol class="pipeline">
-        <li>
-          <strong>Entrada</strong>
-          <span>Editor monoespaciado o carga de uno o varios archivos Python y ZIP.</span>
-        </li>
-        <li>
-          <strong>Validación</strong>
-          <span>Rutas, tamaños, codificación y compresión se comprueban antes de analizar.</span>
-        </li>
-        <li>
-          <strong>Análisis</strong>
-          <span>Los motores seleccionados informan su avance y consolidan los hallazgos.</span>
-        </li>
-        <li>
-          <strong>Revisión</strong>
-          <span>Filtros por módulo, archivo, severidad y categoría; descarga JSON o CSV.</span>
-        </li>
-      </ol>
-    </section>
-
-    <aside class="notice" aria-labelledby="limites-title">
-      <h2 id="limites-title">Límites que conviene recordar</h2>
-      <ul>
-        <li>El análisis es estático: no detecta errores que solo aparecen al ejecutar el programa.</li>
-        <li>El código del usuario no se ejecuta, no se importa ni se envía a servicios externos.</li>
-        <li>El clasificador de IA permanece no disponible hasta que exista un dataset etiquetado real y un modelo validado.</li>
-      </ul>
+      </nav>
     </aside>
 
-    <section class="section panel" id="acceso" aria-labelledby="acceso-title">
-      <div class="access-copy">
-        <h2 id="acceso-title">Activar el acceso</h2>
-        <p>La URL pública de Streamlit se centraliza en un único archivo. Mientras esté vacía, el botón permanece desactivado y el portal muestra su estado pendiente.</p>
-        <ol class="steps">
-          <li>Despliega el prototipo Streamlit por separado y copia su URL pública.</li>
-          <li>Edita <code>portal/js/config.js</code> y sustituye el valor vacío por esa URL.</li>
-          <li>Publica el cambio en <code>main</code>; el workflow actualizará el sitio estático.</li>
+    <main class="doc-main" id="contenido">
+      <section class="hero" id="01-presentacion" aria-labelledby="titulo-01">
+        <div class="hero-copy">
+          <p class="kicker">Documentación técnica · prototipo local · noviembre de 2026</p>
+          <h1 id="titulo-01">Laboratorio de análisis automatizado de código Python</h1>
+          <p class="lede">Una consola de análisis estático que examina código sin ejecutarlo, combina tres lentes —indicios de IA, errores y malas prácticas— y devuelve hallazgos explicables, filtrables y descargables.</p>
+          <div class="meta-grid">
+            <p><span>Universidad</span><strong>Universidad Nacional de Ingeniería</strong></p>
+            <p><span>Asignatura</span><strong>Desarrollo Adaptativo e Integrado de Software</strong></p>
+            <p><span>Periodo</span><strong>2026-II</strong></p>
+            <p><span>Docente</span><strong>Carlos Alberto Janjachi Toribio</strong></p>
+            <p><span>Autor</span><strong>Miguel Castañeda V.</strong></p>
+            <p><span>Entrega</span><strong>Noviembre de 2026</strong></p>
+          </div>
+          <div class="hero-actions">
+            <button class="button" type="button" id="open-prototype" data-launch disabled aria-describedby="access-status">
+              Probar prototipo
+              <span aria-hidden="true">↗</span>
+            </button>
+            <a class="button button--ghost" href="#02-contexto">Explorar documentación <span aria-hidden="true">↓</span></a>
+          </div>
+          <p class="access-status" id="access-status" role="status" aria-live="polite">Comprobando el enlace del prototipo…</p>
+          <div class="hero-links">
+            <a data-config-link="repository" href="#">Repositorio del proyecto</a>
+            <a data-config-link="documentation" href="#">Documentación publicada</a>
+          </div>
+        </div>
+
+        <figure class="hero-figure">
+          <svg class="diagram" viewBox="0 0 620 430" role="img" aria-labelledby="hero-svg-title hero-svg-desc">
+            <title id="hero-svg-title">Tres lentes de análisis sobre un mismo archivo de código</title>
+            <desc id="hero-svg-desc">Un archivo Python se analiza en paralelo mediante indicios de IA, errores estáticos y malas prácticas; los tres resultados convergen en un informe.</desc>
+            <g class="diagram-source">
+              <rect x="210" y="18" width="200" height="82" rx="14"/>
+              <text x="310" y="48" text-anchor="middle" class="svg-label">código.py</text>
+              <text x="310" y="72" text-anchor="middle" class="svg-small">editor · .py · ZIP</text>
+            </g>
+            <g class="diagram-links">
+              <path d="M270 100 L150 176"/>
+              <path d="M310 100 L310 176"/>
+              <path d="M350 100 L470 176"/>
+            </g>
+            <g class="diagram-node diagram-ai">
+              <rect x="50" y="176" width="200" height="104" rx="16"/>
+              <text x="150" y="207" text-anchor="middle" class="svg-label">Indicios de IA</text>
+              <text x="150" y="232" text-anchor="middle" class="svg-small">AI000–AI009</text>
+              <text x="150" y="254" text-anchor="middle" class="svg-small">AST + texto</text>
+            </g>
+            <g class="diagram-node diagram-errors">
+              <rect x="245" y="176" width="130" height="104" rx="16"/>
+              <text x="310" y="207" text-anchor="middle" class="svg-label">Errores</text>
+              <text x="310" y="232" text-anchor="middle" class="svg-small">AST · Ruff</text>
+              <text x="310" y="254" text-anchor="middle" class="svg-small">Bandit</text>
+            </g>
+            <g class="diagram-node diagram-quality">
+              <rect x="370" y="176" width="200" height="104" rx="16"/>
+              <text x="470" y="207" text-anchor="middle" class="svg-label">Malas prácticas</text>
+              <text x="470" y="232" text-anchor="middle" class="svg-small">BP001–BP007</text>
+              <text x="470" y="254" text-anchor="middle" class="svg-small">Radon + Ruff</text>
+            </g>
+            <g class="diagram-links">
+              <path d="M150 280 L260 350"/>
+              <path d="M310 280 L310 350"/>
+              <path d="M470 280 L360 350"/>
+            </g>
+            <g class="diagram-output">
+              <rect x="205" y="350" width="210" height="64" rx="14"/>
+              <text x="310" y="377" text-anchor="middle" class="svg-label">Informe consolidado</text>
+              <text x="310" y="399" text-anchor="middle" class="svg-small">JSON · CSV · filtros</text>
+            </g>
+            <text x="310" y="424" text-anchor="middle" class="svg-caption">sin ejecución · sin envío externo</text>
+          </svg>
+          <figcaption>Diagrama original: las tres lentes son independientes y comparten un único esquema de hallazgos.</figcaption>
+        </figure>
+      </section>
+
+      <section class="doc-section" id="02-contexto" aria-labelledby="titulo-02">
+        <div class="section-head">
+          <span class="section-number">02</span>
+          <h2 id="titulo-02">Contexto y problema</h2>
+        </div>
+        <p>El uso de modelos de lenguaje para producir código ha normalizado una pregunta incómoda en docencia y revisión de software: ¿qué evidencia permite afirmar que un fragmento fue escrito, asistido o modificado por IA? La respuesta honesta es que la procedencia no se deduce de la apariencia del código. Los detectores comerciales y de investigación han mostrado un desempeño irregular y problemas de generalización, especialmente cuando cambia el modelo generador, el dominio o el lenguaje.</p>
+        <blockquote>
+          <p>Un estudio empírico de ICSE 2025 concluyó que los detectores existentes de código generado por IA funcionan mal y carecen de generalización práctica; sus mejores modelos, basados en métricas estáticas y representaciones del AST, alcanzaron resultados prometedores pero dependientes del contexto evaluado.</p>
+          <cite>Suh et al., <em>An Empirical Study on Automatically Detecting AI-Generated Source Code: How Far Are We?</em>, ICSE 2025.</cite>
+        </blockquote>
+        <p>El problema se agrava si se confunden tres preguntas distintas: si el código funciona, si es mantenible y si fue generado por IA. Un programa puede ser correcto y tener malas prácticas; puede estar bien estructurado y contener errores de seguridad; puede parecer "humano" y haber sido asistido. Por eso el laboratorio separa los motores y mantiene escalas propias para cada dimensión.</p>
+        <div class="table-scroll">
+          <table>
+            <caption>Riesgos que motivan el enfoque separado</caption>
+            <thead>
+              <tr><th>Riesgo</th><th>Consecuencia</th><th>Respuesta del prototipo</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Falso positivo de autoría</td><td>Una sanción o juicio injustificado.</td><td>El motor informa indicios, nunca autoría; usa advertencia explícita.</td></tr>
+              <tr><td>Error estático no detectado</td><td>Fallo al ejecutar o problema de seguridad.</td><td>AST, Ruff y Bandit se ejecutan sobre el código fuente.</td></tr>
+              <tr><td>Deuda técnica invisible</td><td>Dificultad de mantenimiento y evolución.</td><td>Reglas AST, Radon y Ruff de estilo estructural.</td></tr>
+              <tr><td>Ejecución inadvertida</td><td>Efectos no deseados del código del usuario.</td><td>El código analizado nunca se ejecuta ni se importa.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>La literatura reciente coincide en que la detección de código generado es sensible a la distribución de datos. El recurso <em>Droid</em> muestra que muchos detectores fallan fuera de los dominios y modelos con los que fueron entrenados, y que ejemplos adversariales "humanizados" pueden evadirlos. Esto refuerza la decisión de presentar el resultado de IA como observación contextual y no como veredicto.</p>
+      </section>
+
+      <section class="doc-section" id="03-marco" aria-labelledby="titulo-03">
+        <div class="section-head">
+          <span class="section-number">03</span>
+          <h2 id="titulo-03">Marco teórico</h2>
+        </div>
+        <h3>3.1 Análisis estático</h3>
+        <p>El análisis estático inspecciona el código sin ejecutarlo. Puede leer tokens, construir un árbol sintáctico abstracto (AST), calcular métricas y aplicar reglas. El análisis dinámico, en cambio, observa el programa en ejecución y puede descubrir fallos dependientes del entorno, pero requiere ejecutar código no confiable.</p>
+        <div class="table-scroll">
+          <table>
+            <caption>Comparación entre análisis estático y dinámico</caption>
+            <thead><tr><th>Dimensión</th><th>Estático</th><th>Dinámico</th></tr></thead>
+            <tbody>
+              <tr><td>Ejecución del código</td><td>No</td><td>Sí</td></tr>
+              <tr><td>Cobertura</td><td>Todo el texto analizable</td><td>Solo los caminos ejecutados</td></tr>
+              <tr><td>Riesgo con código no confiable</td><td>Bajo, si se aísla</td><td>Alto</td></tr>
+              <tr><td>Ejemplo en este proyecto</td><td>AST, Ruff, Bandit, Radon</td><td>Fuera del alcance</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>3.2 Árbol sintáctico abstracto y complejidad</h3>
+        <p>El AST representa la estructura del programa: módulos, funciones, sentencias, expresiones y nombres. Permite medir sin ejecutar. La complejidad ciclomática estima el número de caminos independientes de un bloque. La fórmula clásica de McCabe es:</p>
+        <div class="formula" role="img" aria-label="M igual a E menos N más dos por P">
+          <span class="formula-main"><em>M</em> = <em>E</em> − <em>N</em> + 2<em>P</em></span>
+          <span class="formula-note">E = aristas · N = nodos · P = componentes conexas del grafo de flujo</span>
+        </div>
+        <p>En la práctica, Radon calcula una complejidad por función y el prototipo la compara con dos umbrales: 10 para aviso y 20 para severidad alta. El índice de mantenibilidad combina tamaño, complejidad y volumen de Halstead; el laboratorio lo usa como señal de deuda técnica, no como verdad absoluta.</p>
+
+        <h3>3.3 Herramientas empleadas</h3>
+        <ul class="tech-grid">
+          <li><strong>AST de Python</strong><span>Parseo y reglas estructurales propias.</span></li>
+          <li><strong>Ruff</strong><span>Errores y reglas de estilo estructural con conjuntos controlados.</span></li>
+          <li><strong>Bandit</strong><span>Patrones de seguridad conocidos en código Python.</span></li>
+          <li><strong>Radon</strong><span>Complejidad ciclomática, índice de mantenibilidad y métricas de Halstead.</span></li>
+          <li><strong>scikit-learn</strong><span>Extracción TF-IDF y clasificadores opcionales locales.</span></li>
+          <li><strong>Streamlit</strong><span>Interfaz local y orquestación de la interacción.</span></li>
+        </ul>
+
+        <h3>3.4 Detección de indicios de IA</h3>
+        <p>El motor heurístico mide rasgos como densidad de docstrings, regularidad de longitud de línea, consistencia de indentación, unicidad léxica y uniformidad de funciones. La literatura también explora representaciones del AST, aprendizaje contrastivo y modelos ajustados, pero estos enfoques requieren conjuntos etiquetados y evaluación fuera de distribución.</p>
+        <p>El componente de aprendizaje automático del prototipo está preparado, pero no validado: no existe un dataset etiquetado real en <code>data/</code> ni un artefacto entrenado en <code>models/</code>. En consecuencia, la interfaz muestra «modelo no disponible» y no imprime métricas de rendimiento.</p>
+      </section>
+
+      <section class="doc-section" id="04-objetivos" aria-labelledby="titulo-04">
+        <div class="section-head">
+          <span class="section-number">04</span>
+          <h2 id="titulo-04">Objetivos y preguntas de investigación</h2>
+        </div>
+        <div class="objective-grid">
+          <article class="objective-card objective-card--main">
+            <p class="card-label">Objetivo general</p>
+            <p>Diseñar y verificar un prototipo local que analice código Python estáticamente y presente resultados explicables en tres dimensiones independientes, sin ejecutar ni externalizar el código del usuario.</p>
+          </article>
+          <article class="objective-card">
+            <p class="card-label">Objetivo específico 1</p>
+            <p>Construir una entrada segura para editor, archivos <code>.py</code> y proyectos <code>.zip</code>.</p>
+          </article>
+          <article class="objective-card">
+            <p class="card-label">Objetivo específico 2</p>
+            <p>Integrar AST, Ruff, Bandit y Radon con un contrato común de hallazgos.</p>
+          </article>
+          <article class="objective-card">
+            <p class="card-label">Objetivo específico 3</p>
+            <p>Implementar indicadores heurísticos de IA con escala propia y advertencia de no atribución.</p>
+          </article>
+          <article class="objective-card">
+            <p class="card-label">Objetivo específico 4</p>
+            <p>Generar informes JSON y CSV y una interfaz de revisión filtrable.</p>
+          </article>
+          <article class="objective-card">
+            <p class="card-label">Objetivo específico 5</p>
+            <p>Verificar el flujo completo con pruebas automatizadas y una batería manual documentada.</p>
+          </article>
+        </div>
+        <div class="question-list">
+          <p><strong>RQ1.</strong> ¿Qué errores y patrones inseguros pueden detectarse sin ejecutar el código?</p>
+          <p><strong>RQ2.</strong> ¿Qué medidas estructurales permiten señalar posibles problemas de mantenibilidad?</p>
+          <p><strong>RQ3.</strong> ¿Qué patrones léxicos y estructurales pueden reportarse como indicios de IA sin afirmar autoría?</p>
+          <p><strong>RQ4.</strong> ¿El flujo completo es verificable, reproducible y seguro con entradas inválidas o manipuladas?</p>
+        </div>
+      </section>
+
+      <section class="doc-section" id="05-alcance" aria-labelledby="titulo-05">
+        <div class="section-head">
+          <span class="section-number">05</span>
+          <h2 id="titulo-05">Alcance y límites</h2>
+        </div>
+        <div class="scope-grid">
+          <article class="scope-card scope-card--in">
+            <h3>Dentro del alcance</h3>
+            <ul>
+              <li>Editor de texto monoespaciado con el nombre lógico <code>codigo_ingresado.py</code>.</li>
+              <li>Carga de archivos <code>.py</code> y ZIP con código Python.</li>
+              <li>Tres motores seleccionables: <code>ai</code>, <code>errors</code> y <code>bad_practices</code>.</li>
+              <li>Hallazgos con origen, ubicación, severidad, evidencia y recomendación.</li>
+              <li>Informes descargables en JSON y CSV.</li>
+            </ul>
+          </article>
+          <article class="scope-card scope-card--out">
+            <h3>Fuera del alcance</h3>
+            <ul>
+              <li>Ejecución, importación o evaluación del código analizado.</li>
+              <li>Análisis dinámico, perfilado en tiempo de ejecución o pruebas unitarias automáticas del código del usuario.</li>
+              <li>Detección de autoría, sanciones académicas o dictámenes periciales.</li>
+              <li>Llamadas a servicios externos de IA con el código del usuario.</li>
+              <li>Autenticación, base de datos, despliegue del prototipo o soporte de lenguajes distintos de Python.</li>
+            </ul>
+          </article>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <caption>Validación de entradas implementada en <code>core/file_manager.py</code></caption>
+            <thead><tr><th>Control</th><th>Valor o regla</th><th>Propósito</th></tr></thead>
+            <tbody>
+              <tr><td>Tamaño por archivo</td><td>256 KB</td><td>Evitar archivos desproporcionados.</td></tr>
+              <tr><td>Tamaño total</td><td>4 MB</td><td>Limitar el trabajo global por ejecución.</td></tr>
+              <tr><td>Número de fuentes</td><td>100</td><td>Controlar volumen y rutas lógicas únicas.</td></tr>
+              <tr><td>Entradas ZIP</td><td>500</td><td>Evitar abuso por cantidad de entradas.</td></tr>
+              <tr><td>Compresión</td><td>Máximo 200:1; solo stored y deflate</td><td>Reducir riesgo de bombas ZIP.</td></tr>
+              <tr><td>Rutas</td><td>Sin absolutos, <code>..</code>, barras invertidas ni carpetas ignoradas</td><td>Evitar path traversal y ruido de dependencias.</td></tr>
+              <tr><td>Codificación</td><td>UTF-8 con BOM opcional</td><td>Rechazar bytes no interpretables y bytes nulos.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Las carpetas ignoradas en ZIP son <code>.git</code>, <code>.venv</code>, <code>venv</code>, <code>__pycache__</code>, <code>site-packages</code>, <code>node_modules</code>, <code>dist</code> y <code>build</code>. El ZIP se lee entrada por entrada, nunca se extrae con <code>extractall</code>.</p>
+        <div class="callout callout--caution">
+          <p><strong>Interpretación correcta.</strong> Un resultado «sin indicios» no demuestra autoría humana; significa que no se alcanzaron dos o más umbrales configurados. Un resultado «insuficiente» aparece cuando el código no es parseable o tiene menos de cinco líneas.</p>
+        </div>
+      </section>
+
+      <section class="doc-section" id="06-metodologia" aria-labelledby="titulo-06">
+        <div class="section-head">
+          <span class="section-number">06</span>
+          <h2 id="titulo-06">Metodología de diseño</h2>
+        </div>
+        <ol class="phase-list">
+          <li><span>01</span><div><strong>Revisión</strong><p>Identificación de riesgos de detección de IA, métricas de código y herramientas maduras para Python.</p></div></li>
+          <li><span>02</span><div><strong>Diseño de contratos</strong><p>Definición de <code>SourceFile</code>, <code>Finding</code>, <code>ModuleResult</code> y <code>AnalysisResult</code> antes de escribir los motores.</p></div></li>
+          <li><span>03</span><div><strong>Implementación por capas</strong><p>Interfaz, validación, orquestación, motores, servicios externos y generación de informes.</p></div></li>
+          <li><span>04</span><div><strong>Verificación</strong><p>Pruebas unitarias de cada componente, prueba de interfaz con AppTest y batería manual documentada.</p></div></li>
+          <li><span>05</span><div><strong>Documentación</strong><p>Este portal convierte el código y las decisiones en una guía técnica legible y reproducible.</p></div></li>
         </ol>
-        <button class="button button--secondary" type="button" data-launch disabled aria-describedby="access-status">
-          Abrir prototipo
-          <span aria-hidden="true">→</span>
+        <h3>Principios de decisión</h3>
+        <div class="table-scroll">
+          <table>
+            <caption>Decisiones de diseño y su motivación</caption>
+            <thead><tr><th>Decisión</th><th>Motivación</th><th>Dónde se aplica</th></tr></thead>
+            <tbody>
+              <tr><td>No ejecutar código del usuario</td><td>Seguridad y reproducibilidad.</td><td><code>app.py</code>, <code>core/</code>, motores</td></tr>
+              <tr><td>Subprocess sin <code>shell=True</code></td><td>Evitar inyección de comandos.</td><td>Ruff y Bandit</td></tr>
+              <tr><td>Timeout en herramientas externas</td><td>Evitar bloqueos indefinidos.</td><td>30 s Ruff · 40 s Bandit</td></tr>
+              <tr><td>Esquema único de hallazgos</td><td>Filtros, deduplicación e informes uniformes.</td><td><code>core/models.py</code></td></tr>
+              <tr><td>Escala IA separada de severidad</td><td>No usar severidad para afirmar autoría.</td><td><code>modules/ai_detection.py</code></td></tr>
+              <tr><td>Sin datos sintéticos de entrenamiento</td><td>Evitar resultados engañosos.</td><td><code>data/</code>, <code>ml/</code>, <code>models/</code></td></tr>
+              <tr><td>Mensajes de usuario en español</td><td>Consistencia con el contexto académico.</td><td>UI y errores de entrada</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="doc-section" id="07-arquitectura" aria-labelledby="titulo-07">
+        <div class="section-head">
+          <span class="section-number">07</span>
+          <h2 id="titulo-07">Arquitectura del prototipo</h2>
+        </div>
+        <p>La arquitectura sigue un flujo lineal con ramas de análisis en paralelo lógico. Streamlit solo orquesta la interacción; la lógica de análisis vive en <code>core/</code>, <code>modules/</code> y <code>services/</code>.</p>
+        <figure class="figure-panel">
+          <svg class="diagram diagram--wide" viewBox="0 0 1200 560" role="img" aria-labelledby="arch-svg-title arch-svg-desc">
+            <title id="arch-svg-title">Arquitectura del laboratorio de análisis estático</title>
+            <desc id="arch-svg-desc">Desde la interfaz Streamlit, las fuentes pasan por validación y sandbox temporal; tres motores producen hallazgos que se consolidan y exportan.</desc>
+            <g class="arch-lane">
+              <rect x="30" y="40" width="180" height="90" rx="14"/>
+              <text x="120" y="76" text-anchor="middle" class="svg-label">Interfaz</text>
+              <text x="120" y="100" text-anchor="middle" class="svg-small">app.py · Streamlit</text>
+            </g>
+            <g class="arch-lane">
+              <rect x="270" y="40" width="200" height="90" rx="14"/>
+              <text x="370" y="76" text-anchor="middle" class="svg-label">Validación</text>
+              <text x="370" y="100" text-anchor="middle" class="svg-small">file_manager.py</text>
+            </g>
+            <g class="arch-lane">
+              <rect x="530" y="40" width="220" height="90" rx="14"/>
+              <text x="640" y="76" text-anchor="middle" class="svg-label">Orquestación</text>
+              <text x="640" y="100" text-anchor="middle" class="svg-small">analyzer.py · tempdir</text>
+            </g>
+            <g class="arch-lane">
+              <rect x="810" y="40" width="170" height="90" rx="14"/>
+              <text x="895" y="76" text-anchor="middle" class="svg-label">Consolidación</text>
+              <text x="895" y="100" text-anchor="middle" class="svg-small">result_manager.py</text>
+            </g>
+            <g class="arch-lane">
+              <rect x="1030" y="40" width="140" height="90" rx="14"/>
+              <text x="1100" y="76" text-anchor="middle" class="svg-label">Informes</text>
+              <text x="1100" y="100" text-anchor="middle" class="svg-small">JSON · CSV</text>
+            </g>
+            <g class="arch-arrows">
+              <path d="M210 85 L270 85"/>
+              <path d="M470 85 L530 85"/>
+              <path d="M750 85 L810 85"/>
+              <path d="M980 85 L1030 85"/>
+            </g>
+            <g class="arch-subtitle">
+              <text x="640" y="168" text-anchor="middle" class="svg-caption">motores seleccionados desde el orquestador</text>
+            </g>
+            <g class="arch-engine arch-engine--ai">
+              <rect x="90" y="200" width="300" height="130" rx="16"/>
+              <text x="240" y="234" text-anchor="middle" class="svg-label">Motor de IA</text>
+              <text x="240" y="262" text-anchor="middle" class="svg-small">feature_extractor · classifier</text>
+              <text x="240" y="286" text-anchor="middle" class="svg-small">AI000–AI009 · ML opcional</text>
+              <text x="240" y="310" text-anchor="middle" class="svg-small">indicios / sin_indicios / insuficiente</text>
+            </g>
+            <g class="arch-engine arch-engine--errors">
+              <rect x="450" y="200" width="300" height="130" rx="16"/>
+              <text x="600" y="234" text-anchor="middle" class="svg-label">Motor de errores</text>
+              <text x="600" y="262" text-anchor="middle" class="svg-small">AST · Ruff · Bandit</text>
+              <text x="600" y="286" text-anchor="middle" class="svg-small">sintaxis · nombres · seguridad</text>
+              <text x="600" y="310" text-anchor="middle" class="svg-small">subprocess controlado</text>
+            </g>
+            <g class="arch-engine arch-engine--quality">
+              <rect x="810" y="200" width="300" height="130" rx="16"/>
+              <text x="960" y="234" text-anchor="middle" class="svg-label">Motor de malas prácticas</text>
+              <text x="960" y="262" text-anchor="middle" class="svg-small">AST propio · Radon · Ruff</text>
+              <text x="960" y="286" text-anchor="middle" class="svg-small">BP001–BP007 · CC · MI</text>
+              <text x="960" y="310" text-anchor="middle" class="svg-small">mantenibilidad</text>
+            </g>
+            <g class="arch-arrows">
+              <path d="M640 130 L640 172 L240 172 L240 200"/>
+              <path d="M640 130 L600 200"/>
+              <path d="M640 130 L640 172 L960 172 L960 200"/>
+            </g>
+            <g class="arch-output">
+              <rect x="330" y="390" width="540" height="110" rx="16"/>
+              <text x="600" y="424" text-anchor="middle" class="svg-label">AnalysisResult + AiReport</text>
+              <text x="600" y="452" text-anchor="middle" class="svg-small">findings deduplicados · resumen de severidades · recomendaciones</text>
+              <text x="600" y="478" text-anchor="middle" class="svg-small">TemporaryDirectory eliminado al finalizar</text>
+            </g>
+            <g class="arch-arrows">
+              <path d="M240 330 L400 390"/>
+              <path d="M600 330 L600 390"/>
+              <path d="M960 330 L800 390"/>
+              <path d="M895 130 L895 168 L1100 168 L1100 330"/>
+            </g>
+            <text x="600" y="535" text-anchor="middle" class="svg-caption">El código del usuario no se ejecuta, no se importa y no se envía a servicios externos.</text>
+          </svg>
+          <figcaption>Diagrama original basado en los módulos reales del repositorio.</figcaption>
+        </figure>
+        <div class="table-scroll">
+          <table>
+            <caption>Capas y responsabilidades</caption>
+            <thead><tr><th>Capa</th><th>Archivos principales</th><th>Responsabilidad</th></tr></thead>
+            <tbody>
+              <tr><td>Interfaz</td><td><code>app.py</code></td><td>Entrada, selección de módulos, filtros, descargas y progreso.</td></tr>
+              <tr><td>Contratos</td><td><code>core/models.py</code></td><td>Estructuras inmutables y serialización.</td></tr>
+              <tr><td>Validación</td><td><code>core/file_manager.py</code></td><td>Lectura segura de editor, archivos y ZIP.</td></tr>
+              <tr><td>Orquestación</td><td><code>core/analyzer.py</code></td><td>Sandbox temporal, ejecución de módulos y progreso.</td></tr>
+              <tr><td>Motores</td><td><code>modules/*.py</code></td><td>Reglas y hallazgos de cada dimensión.</td></tr>
+              <tr><td>Servicios</td><td><code>services/*.py</code></td><td>Ruff, Bandit, Radon e informes.</td></tr>
+              <tr><td>ML</td><td><code>ml/*.py</code></td><td>Características, cargador de modelo y entrenamiento opcional.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="doc-section" id="08-esquema-hallazgos" aria-labelledby="titulo-08">
+        <div class="section-head">
+          <span class="section-number">08</span>
+          <h2 id="titulo-08">Contrato común de hallazgos</h2>
+        </div>
+        <p>Cada motor devuelve una <code>ModuleResult</code> con una lista de <code>Finding</code>. Esa uniformidad permite que la interfaz filtre, ordene y exporte sin conocer la procedencia de cada regla.</p>
+        <div class="schema-grid">
+          <div><code>module</code><span>Motor que originó el hallazgo.</span></div>
+          <div><code>file</code><span>Ruta lógica del archivo.</span></div>
+          <div><code>line</code> / <code>column</code><span>Ubicación, cuando aplica.</span></div>
+          <div><code>rule_id</code><span>Identificador de la regla.</span></div>
+          <div><code>source_tool</code><span>AST, Ruff, Bandit, Radon u otro.</span></div>
+          <div><code>severity</code><span>Escala del prototipo.</span></div>
+          <div><code>category</code><span>Tipo semántico del hallazgo.</span></div>
+          <div><code>title</code><span>Encabezado breve en español.</span></div>
+          <div><code>description</code><span>Explicación del hallazgo.</span></div>
+          <div><code>evidence</code><span>Fragmento o medida observada.</span></div>
+          <div><code>recommendation</code><span>Acción sugerida.</span></div>
+          <div><code>confidence</code><span>baja, media o alta.</span></div>
+        </div>
+        <h3>Escala de severidad</h3>
+        <div class="severity-row">
+          <span class="severity-badge severity-badge--critical">critical</span>
+          <span class="severity-badge severity-badge--high">high</span>
+          <span class="severity-badge severity-badge--medium">medium</span>
+          <span class="severity-badge severity-badge--low">low</span>
+          <span class="severity-badge severity-badge--info">info</span>
+        </div>
+        <p>La escala de severidad pertenece a errores y malas prácticas. El motor de IA usa su propia escala (<code>indicios</code>, <code>sin_indicios</code>, <code>insuficiente</code>) y sus indicadores se convierten en hallazgos informativos solo para uniformizar el informe.</p>
+        <h3>Consolidación</h3>
+        <p><code>core/result_manager.py</code> elimina duplicados por combinación de regla, archivo, ubicación y evidencia, y calcula el resumen por severidad. El orden de ejecución es fijo (<code>ai</code>, <code>errors</code>, <code>bad_practices</code>), pero la interfaz permite seleccionar cualquier subconjunto.</p>
+      </section>
+
+      <section class="doc-section doc-section--ai" id="09-motor-ia" aria-labelledby="titulo-09">
+        <div class="section-head">
+          <span class="section-number">09</span>
+          <h2 id="titulo-09">Motor de indicios de IA</h2>
+        </div>
+        <div class="motor-intro motor-intro--ai">
+          <p><strong>Qué hace.</strong> Extrae características léxicas y estructurales del AST, aplica diez umbrales configurados y produce indicadores con explicación, evidencia y valor medido.</p>
+          <p><strong>Qué no hace.</strong> No identifica autores, no consulta servicios externos y no convierte un patrón en prueba de generación automática.</p>
+        </div>
+        <figure class="figure-panel">
+          <svg class="diagram diagram--medium" viewBox="0 0 900 280" role="img" aria-labelledby="ia-svg-title ia-svg-desc">
+            <title id="ia-svg-title">Flujo del motor de indicios de IA</title>
+            <desc id="ia-svg-desc">El código se convierte en características, se evalúan umbrales, se calcula un estado y se muestra una advertencia.</desc>
+            <g class="ia-flow">
+              <rect x="30" y="95" width="160" height="90" rx="14"/>
+              <text x="110" y="130" text-anchor="middle" class="svg-label">Código</text>
+              <text x="110" y="154" text-anchor="middle" class="svg-small">UTF-8 validado</text>
+            </g>
+            <g class="ia-flow">
+              <rect x="230" y="95" width="180" height="90" rx="14"/>
+              <text x="320" y="130" text-anchor="middle" class="svg-label">Características</text>
+              <text x="320" y="154" text-anchor="middle" class="svg-small">AST + texto</text>
+            </g>
+            <g class="ia-flow">
+              <rect x="450" y="95" width="180" height="90" rx="14"/>
+              <text x="540" y="130" text-anchor="middle" class="svg-label">Umbrales</text>
+              <text x="540" y="154" text-anchor="middle" class="svg-small">AI001–AI009</text>
+            </g>
+            <g class="ia-flow">
+              <rect x="670" y="40" width="190" height="80" rx="14"/>
+              <text x="765" y="72" text-anchor="middle" class="svg-label">Estado</text>
+              <text x="765" y="96" text-anchor="middle" class="svg-small">indicios / sin / insuficiente</text>
+            </g>
+            <g class="ia-flow ia-flow--warning">
+              <rect x="670" y="160" width="190" height="80" rx="14"/>
+              <text x="765" y="192" text-anchor="middle" class="svg-label">Advertencia</text>
+              <text x="765" y="216" text-anchor="middle" class="svg-small">no demuestra autoría</text>
+            </g>
+            <g class="arch-arrows">
+              <path d="M190 140 L230 140"/>
+              <path d="M410 140 L450 140"/>
+              <path d="M630 140 L670 80"/>
+              <path d="M630 140 L670 200"/>
+            </g>
+          </svg>
+          <figcaption>Diagrama original del flujo heurístico.</figcaption>
+        </figure>
+        <div class="table-scroll">
+          <table>
+            <caption>Indicadores implementados en <code>modules/ai_detection.py</code></caption>
+            <thead><tr><th>Regla</th><th>Patrón observado</th><th>Umbral principal</th></tr></thead>
+            <tbody>
+              <tr><td><code>AI000</code></td><td>Código no analizable estructuralmente</td><td>AST no disponible; estado insuficiente</td></tr>
+              <tr><td><code>AI001</code></td><td>Documentación uniforme de funciones y clases</td><td>docstring_ratio ≥ 0,8 y ≥ 2 bloques</td></tr>
+              <tr><td><code>AI002</code></td><td>Longitud de línea altamente regular</td><td>promedio ≥ 60, desviación ≤ 12, ≥ 10 líneas</td></tr>
+              <tr><td><code>AI003</code></td><td>Nomenclatura consistente en snake_case</td><td>ratio ≥ 0,9 y ≥ 10 identificadores</td></tr>
+              <tr><td><code>AI004</code></td><td>Frecuencia alta de comentarios</td><td>comment_ratio ≥ 0,25</td></tr>
+              <tr><td><code>AI005</code></td><td>Repetición léxica elevada</td><td>unicidad ≤ 0,35 y ≥ 40 tokens</td></tr>
+              <tr><td><code>AI006</code></td><td>Indentación y estructura uniformes</td><td>consistencia ≥ 0,95 y ≥ 15 sentencias</td></tr>
+              <tr><td><code>AI007</code></td><td>Estructuras de control numerosas y poco anidadas</td><td>≥ 6 ramas, profundidad ≤ 2, ≥ 20 sentencias</td></tr>
+              <tr><td><code>AI008</code></td><td>Docstrings extensas y frecuentes</td><td>promedio ≥ 80 caracteres y ratio ≥ 0,8</td></tr>
+              <tr><td><code>AI009</code></td><td>Longitud de funciones uniforme</td><td>≥ 3 funciones, promedio ≥ 12 y máximo ≤ promedio × 1,4 + 2</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Clasificador local opcional</h3>
+        <p>Si existiera un artefacto en <code>models/</code>, el cargador <code>ml/classifier.py</code> podría aplicar TF-IDF de caracteres 3 a 5, características estructurales y uno de tres estimadores: Regresión Logística, Support Vector Machine o Random Forest. El script <code>ml/train_model.py</code> expone la opción <code>--classifier</code>. Hoy no hay dataset ni modelo validado, así que el estado mostrado es «No disponible».</p>
+        <div class="callout callout--warning">
+          <p><strong>Advertencia literal del motor.</strong> «Estos indicadores describen patrones del código, no a su autor. Un programa humano puede presentarlos y un programa generado por IA puede no hacerlos; por sí solos no demuestran ni descartan autoría.»</p>
+        </div>
+      </section>
+
+      <section class="doc-section doc-section--errors" id="10-motor-errores" aria-labelledby="titulo-10">
+        <div class="section-head">
+          <span class="section-number">10</span>
+          <h2 id="titulo-10">Motor de errores</h2>
+        </div>
+        <div class="motor-intro motor-intro--errors">
+          <p><strong>Qué hace.</strong> Combina el parseo AST con Ruff y Bandit para detectar errores de sintaxis, importaciones sin uso, nombres no definidos y patrones potencialmente inseguros.</p>
+          <p><strong>Qué no hace.</strong> No ejecuta el código, no sustituye pruebas unitarias y no garantiza ausencia de errores lógicos.</p>
+        </div>
+        <ol class="flow-steps">
+          <li><strong>1 · AST</strong><span><code>ast.parse</code> sin ejecución. Clasifica error general, indentación o imposibilidad de construir el árbol.</span></li>
+          <li><strong>2 · Ruff</strong><span>Conjunto <code>E4,E7,E9,F,B</code>, ejecutado con argumentos controlados y timeout de 30 s.</span></li>
+          <li><strong>3 · Bandit</strong><span>Patrones de seguridad con timeout de 40 s y severidad crítica reservada a cinco reglas.</span></li>
+          <li><strong>4 · Normalización</strong><span>Los resultados se convierten a <code>Finding</code> con títulos y recomendaciones en español.</span></li>
+        </ol>
+        <div class="table-scroll">
+          <table>
+            <caption>Reglas y severidades del motor de errores</caption>
+            <thead><tr><th>Origen</th><th>Reglas representativas</th><th>Severidad en el prototipo</th></tr></thead>
+            <tbody>
+              <tr><td>AST</td><td><code>AST001</code> sintaxis, <code>AST002</code> indentación, <code>AST003</code> AST no construible</td><td>high / high / medium</td></tr>
+              <tr><td>Ruff</td><td><code>E4</code>, <code>E7</code>, <code>E9</code>, <code>F</code>, <code>B</code>; por ejemplo <code>F401</code> y <code>F821</code></td><td>Según regla y mapeo del servicio</td></tr>
+              <tr><td>Bandit</td><td><code>B101</code>, <code>B102</code>, <code>B103</code>, <code>B301</code>, <code>B303</code>, <code>B307</code>, <code>B310</code>, <code>B311</code>, <code>B506</code>, <code>B602</code>, <code>B608</code></td><td>critical para <code>B102</code>, <code>B301</code>, <code>B307</code>, <code>B506</code>, <code>B602</code>; el resto mapea high/medium/low</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>El aislamiento es parte del diseño: los archivos se escriben en un <code>TemporaryDirectory</code>, las herramientas se invocan con <code>subprocess.run</code> sin <code>shell=True</code>, y el directorio se elimina al terminar.</p>
+      </section>
+
+      <section class="doc-section doc-section--quality" id="11-motor-practicas" aria-labelledby="titulo-11">
+        <div class="section-head">
+          <span class="section-number">11</span>
+          <h2 id="titulo-11">Motor de malas prácticas</h2>
+        </div>
+        <div class="motor-intro motor-intro--quality">
+          <p><strong>Qué hace.</strong> Evalúa tamaño, interfaces, anidamiento, nomenclatura, duplicidad estructural, complejidad ciclomática e índice de mantenibilidad.</p>
+          <p><strong>Qué no hace.</strong> No impone un estilo único ni reemplaza la revisión humana: los umbrales son configurables y muchos hallazgos son señales débiles.</p>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <caption>Reglas propias y umbrales reales</caption>
+            <thead><tr><th>Regla</th><th>Condición</th><th>Severidad</th></tr></thead>
+            <tbody>
+              <tr><td><code>BP001</code></td><td>Función de más de 50 líneas</td><td>medium</td></tr>
+              <tr><td><code>BP002</code></td><td>Más de 6 parámetros</td><td>low</td></tr>
+              <tr><td><code>BP003</code></td><td>Profundidad de control mayor que 3</td><td>medium</td></tr>
+              <tr><td><code>BP004</code></td><td>Más de 8 estructuras de control en una función</td><td>low</td></tr>
+              <tr><td><code>BP005</code></td><td>Nombre de función o método con menos de 3 caracteres</td><td>low</td></tr>
+              <tr><td><code>BP006</code></td><td>Variable de una letra fuera de contexto habitual</td><td>low</td></tr>
+              <tr><td><code>BP007</code></td><td>Bloque de 5 sentencias con estructura repetida</td><td>low</td></tr>
+              <tr><td><code>RADON001</code></td><td>Complejidad ciclomática &gt; 10; high si &gt; 20</td><td>medium / high</td></tr>
+              <tr><td><code>RADON002</code></td><td>Índice de mantenibilidad &lt; 65; medium si &lt; 50</td><td>low / medium</td></tr>
+              <tr><td>Ruff <code>C4,SIM,PLR,RET,ARG</code></td><td>Reglas de estilo estructural y simplificación</td><td>Según regla</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Para <code>BP006</code> se aceptan nombres cortos habituales como <code>i</code>, <code>j</code>, <code>k</code>, <code>x</code>, <code>y</code>, <code>z</code>, <code>n</code>, <code>m</code>, <code>t</code>, <code>e</code>, <code>f</code>, <code>r</code>, <code>s</code>, <code>a</code> y <code>b</code>, además de contextos de bucle, comprensión y argumento. <code>BP007</code> normaliza nombres y literales antes de comparar: detecta forma, no copia textual.</p>
+        <div class="callout callout--note">
+          <p><strong>Lectura recomendada.</strong> Priorice primero <code>RADON001</code> y <code>BP003</code>, después <code>BP001</code> y <code>RADON002</code>, y trate <code>BP005</code>, <code>BP006</code> y <code>BP007</code> como invitaciones a revisar, no como fallos automáticos.</p>
+        </div>
+      </section>
+
+      <section class="doc-section" id="12-interfaz" aria-labelledby="titulo-12">
+        <div class="section-head">
+          <span class="section-number">12</span>
+          <h2 id="titulo-12">Interfaz del prototipo</h2>
+        </div>
+        <p>La interfaz está construida con Streamlit y organiza el flujo en cuatro zonas: entrada, selección de funcionalidades, resumen y explorador de hallazgos. El editor nativo <code>st.text_area</code> usa fuente monoespaciada para favorecer la lectura de Python.</p>
+        <figure class="screenshot-figure">
+          <div class="screenshot-grid">
+            <img src="assets/streamlit_desktop.png" alt="Captura real del prototipo Streamlit en escritorio, con la vista inicial sin código cargado">
+            <img src="assets/streamlit_mobile.png" alt="Captura real del prototipo Streamlit en una vista estrecha, con la vista inicial sin código cargado">
+          </div>
+          <figcaption>Capturas reales obtenidas desde la URL pública del prototipo durante la preparación de este documento. Muestran el estado inicial, sin código cargado; no son representaciones artificiales.</figcaption>
+        </figure>
+        <div class="table-scroll">
+          <table>
+            <caption>Elementos de la interfaz</caption>
+            <thead><tr><th>Zona</th><th>Componente</th><th>Función</th></tr></thead>
+            <tbody>
+              <tr><td>Entrada</td><td><code>st.segmented_control</code></td><td>Alternar entre pegar código y subir archivos.</td></tr>
+              <tr><td>Entrada</td><td><code>st.text_area</code></td><td>Editor monoespaciado; se guarda como <code>codigo_ingresado.py</code>.</td></tr>
+              <tr><td>Entrada</td><td><code>st.file_uploader</code></td><td>Archivos <code>.py</code> y <code>.zip</code>, con vista de fuentes detectadas.</td></tr>
+              <tr><td>Funcionalidades</td><td><code>st.toggle</code> y <code>st.pills</code></td><td>Ejecutar los tres motores o elegir un subconjunto.</td></tr>
+              <tr><td>Resumen</td><td><code>st.metric</code> y tablas</td><td>Hallazgos totales, severidades y resumen por módulo.</td></tr>
+              <tr><td>Explorador</td><td><code>st.dataframe</code> y selectboxes</td><td>Filtros por módulo, archivo, severidad y categoría.</td></tr>
+              <tr><td>IA</td><td>Pestaña específica</td><td>Estado, explicación, disponibilidad del modelo, indicadores y advertencia.</td></tr>
+              <tr><td>Salida</td><td><code>st.download_button</code></td><td>Informe JSON o CSV con marca de tiempo.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <button class="button button--compact" type="button" data-launch disabled aria-describedby="access-status">
+          Abrir prototipo desde esta sección <span aria-hidden="true">↗</span>
         </button>
-      </div>
-      <div class="config-panel">
-        <p class="config-label">portal/js/config.js</p>
-        <pre><code>window.PORTAL_CONFIG = {
-  streamlitUrl: ""
-};</code></pre>
-        <p class="config-note">Solo se aceptan direcciones <code>http</code> o <code>https</code>. Si el valor no es válido, el botón sigue desactivado.</p>
-      </div>
-    </section>
-  </main>
+      </section>
+
+      <section class="doc-section" id="13-resultados" aria-labelledby="titulo-13">
+        <div class="section-head">
+          <span class="section-number">13</span>
+          <h2 id="titulo-13">Resultados e informes</h2>
+        </div>
+        <p>El resultado consolidado se serializa en JSON y CSV. El JSON conserva metadatos, estado de IA, hallazgos completos, resumen de severidades y recomendaciones. El CSV repite los metadatos en cada fila para facilitar su análisis en hojas de cálculo.</p>
+        <h3>Fragmento real de un informe</h3>
+        <p>El siguiente fragmento se generó ejecutando el analizador sobre <code>manual_tests/MT-03_errores_estaticos.py</code> con el módulo <code>errors</code>. Se recorta solo para reducir su longitud; los valores y textos son los producidos por el prototipo.</p>
+        <pre class="code-block"><code>{
+  "files": ["codigo_ingresado.py"],
+  "modules": ["errors"],
+  "findings": [
+    {
+      "rule_id": "F821",
+      "source_tool": "Ruff",
+      "severity": "high",
+      "category": "error_estatico",
+      "title": "Nombre no definido",
+      "description": "Undefined name `resultado`",
+      "evidence": "return resultado",
+      "recommendation": "Declare el identificador o corrija la referencia.",
+      "confidence": "media"
+    },
+    {
+      "rule_id": "F401",
+      "source_tool": "Ruff",
+      "severity": "low",
+      "category": "consistencia",
+      "title": "Importación sin uso",
+      "description": "`os` imported but unused",
+      "evidence": "import os",
+      "recommendation": "Elimine la importación o úsela en el módulo.",
+      "confidence": "media"
+    }
+  ],
+  "summary": {
+    "findings": 2,
+    "severities": {"low": 1, "high": 1}
+  },
+  "ai_status": "No ejecutado"
+}</code></pre>
+        <h3>Cómo leer un hallazgo</h3>
+        <ol class="flow-steps">
+          <li><strong>Origen</strong><span>El campo <code>source_tool</code> indica qué herramienta produjo la observación.</span></li>
+          <li><strong>Ubicación</strong><span><code>file</code>, <code>line</code> y <code>column</code> permiten volver al texto.</span></li>
+          <li><strong>Evidencia</strong><span>Muestra el fragmento o la medida que disparó la regla.</span></li>
+          <li><strong>Recomendación</strong><span>Propone una acción concreta; no sustituye el criterio del revisor.</span></li>
+          <li><strong>Confianza</strong><span>Comunica qué tanto puede confiarse en la regla, no en la autoría del código.</span></li>
+        </ol>
+        <div class="callout callout--note">
+          <p><strong>Estado de IA en informes.</strong> Cuando no se selecciona el motor de IA, el campo <code>ai_status</code> indica «No ejecutado». Cuando se selecciona, incluye el estado heurístico y la disponibilidad del modelo.</p>
+        </div>
+      </section>
+
+      <section class="doc-section" id="14-guias" aria-labelledby="titulo-14">
+        <div class="section-head">
+          <span class="section-number">14</span>
+          <h2 id="titulo-14">Guía de uso y pruebas</h2>
+        </div>
+        <h3>14.1 Uso del prototipo</h3>
+        <ol class="guide-steps">
+          <li><strong>Elegir entrada.</strong><span>Seleccione «Pegar o escribir código» o «Subir archivos o proyecto».</span></li>
+          <li><strong>Preparar código.</strong><span>Pegue Python en el editor o cargue <code>.py</code> / <code>.zip</code>. Revise los archivos detectados.</span></li>
+          <li><strong>Seleccionar motores.</strong><span>Use el interruptor para los tres o elija un subconjunto con <code>st.pills</code>.</span></li>
+          <li><strong>Ejecutar análisis.</strong><span>La interfaz informa el avance por módulo y muestra el resultado consolidado.</span></li>
+          <li><strong>Revisar.</strong><span>Use las pestañas de resumen, IA, errores y malas prácticas; aplique filtros por módulo, archivo, severidad y categoría.</span></li>
+          <li><strong>Descargar.</strong><span>Guarde el informe JSON o CSV para su análisis posterior.</span></li>
+        </ol>
+        <h3>14.2 Batería manual disponible</h3>
+        <p>El repositorio incluye <code>manual_tests/MANUAL_TESTING.md</code> con 19 casos y artefactos fixture. La guía existe y está lista; las ejecuciones manuales no han sido registradas, por lo que este documento no afirma que ya se realizaron.</p>
+        <div class="table-scroll">
+          <table>
+            <caption>Fixtures recomendados y observación esperada</caption>
+            <thead><tr><th>Fixture</th><th>Objetivo</th><th>Observación esperada</th></tr></thead>
+            <tbody>
+              <tr><td><code>MT-01_codigo_valido.py</code></td><td>Código limpio</td><td>Sin hallazgos o solo observaciones menores.</td></tr>
+              <tr><td><code>MT-02_error_sintactico.py</code></td><td>Sintaxis rota</td><td><code>AST001</code> o <code>AST002</code>.</td></tr>
+              <tr><td><code>MT-03_errores_estaticos.py</code></td><td>Ruff estático</td><td><code>F401</code> y <code>F821</code>, como en el fragmento real.</td></tr>
+              <tr><td><code>MT-04_patrones_bandit.py</code></td><td>Seguridad</td><td>Patrones Bandit con severidad crítica o alta.</td></tr>
+              <tr><td><code>MT-05_alta_complejidad.py</code></td><td>Complejidad</td><td><code>RADON001</code> y posiblemente <code>BP003</code>.</td></tr>
+              <tr><td><code>MT-06_funcion_extensa_nomenclatura.py</code></td><td>Tamaño y nombres</td><td><code>BP001</code> y hallazgos de nomenclatura.</td></tr>
+              <tr><td><code>MT-07_codigo_mixto.py</code></td><td>Varios motores</td><td>Hallazgos en más de una pestaña.</td></tr>
+              <tr><td><code>MT-08_no_ejecutar.py</code></td><td>Seguridad de ejecución</td><td>El archivo se analiza; el efecto textual no ocurre.</td></tr>
+              <tr><td><code>MT-09</code>–<code>MT-12</code></td><td>Entradas inválidas</td><td>Vacío, formato no Python, codificación y tamaño rechazados.</td></tr>
+              <tr><td><code>MT-13</code>–<code>MT-14</code></td><td>ZIP manipulado y sin Python</td><td>Ruta rechazada o ausencia de fuentes analizables.</td></tr>
+              <tr><td><code>proyecto_ejemplo.zip</code></td><td>Proyecto con carpetas ignoradas</td><td>Solo se analizan las tres entradas Python válidas.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <button class="button" type="button" data-launch disabled aria-describedby="access-status">
+          Probar prototipo con estos casos <span aria-hidden="true">↗</span>
+        </button>
+      </section>
+
+      <section class="doc-section" id="15-validacion" aria-labelledby="titulo-15">
+        <div class="section-head">
+          <span class="section-number">15</span>
+          <h2 id="titulo-15">Validación y reproducibilidad</h2>
+        </div>
+        <p>La verificación automatizada cubre los componentes principales. El resultado registrado es coherente con el número de pruebas y con la estructura de archivos del repositorio: 40 pruebas en total.</p>
+        <div class="table-scroll">
+          <table>
+            <caption>Comandos de verificación documentados</caption>
+            <thead><tr><th>Comando</th><th>Qué verifica</th><th>Resultado registrado</th></tr></thead>
+            <tbody>
+              <tr><td><code>python -m pytest -q</code></td><td>Pruebas de todos los componentes</td><td>40 passed</td></tr>
+              <tr><td><code>ruff check .</code></td><td>Estilo del código del proyecto</td><td>Sin incidencias</td></tr>
+              <tr><td><code>python -m compileall -q app.py core modules services ml tests</code></td><td>Compilación sintáctica de los paquetes</td><td>Sin errores</td></tr>
+              <tr><td><code>streamlit run app.py</code></td><td>Arranque de la interfaz local</td><td>Puerto local responde</td></tr>
+              <tr><td>Workflow <code>deploy-portal.yml</code></td><td>Publicación estática de <code>portal/</code></td><td>Configurado para Pages</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="validation-grid">
+          <article><strong>11</strong><span>pruebas de validación de entrada</span></article>
+          <article><strong>4</strong><span>pruebas del orquestador</span></article>
+          <article><strong>15</strong><span>pruebas de motores de análisis</span></article>
+          <article><strong>5</strong><span>pruebas de informes</span></article>
+          <article><strong>4</strong><span>pruebas de ML</span></article>
+          <article><strong>1</strong><span>prueba de interfaz con AppTest</span></article>
+        </div>
+        <p>La compilación se ejecuta sobre los paquetes del prototipo y excluye deliberadamente <code>manual_tests/</code>, porque esa carpeta contiene fixtures inválidos creados para provocar errores controlados.</p>
+        <h3>Verificación del portal</h3>
+        <ul>
+          <li>Las URLs del prototipo, repositorio y documentación se leen desde <code>portal/js/config.js</code>.</li>
+          <li>Los botones de prototipo permanecen desactivados si la URL falta o usa un protocolo no admitido.</li>
+          <li>El índice lateral marca la sección activa y funciona como anclas de navegación.</li>
+          <li>El diseño se revisa en resoluciones de escritorio y móvil sin desbordamiento horizontal.</li>
+          <li>El workflow publica únicamente el contenido de <code>portal/</code>.</li>
+        </ul>
+      </section>
+
+      <section class="doc-section" id="16-referencias" aria-labelledby="titulo-16">
+        <div class="section-head">
+          <span class="section-number">16</span>
+          <h2 id="titulo-16">Referencias y bibliografía</h2>
+        </div>
+        <h3>16.1 Investigación sobre detección de código generado por IA</h3>
+        <ol class="references">
+          <li>Suh, H., Tafreshipour, M., Li, J., Bhattiprolu, A. y Ahmed, I. <em>An Empirical Study on Automatically Detecting AI-Generated Source Code: How Far Are We?</em> ICSE 2025. <a href="https://doi.org/10.1109/ICSE55347.2025.00064" target="_blank" rel="noopener noreferrer">DOI 10.1109/ICSE55347.2025.00064</a>.</li>
+          <li>Orel, D., Paul, I., Gurevych, I. y Nakov, P. <em>Droid: A Resource Suite for AI-Generated Code Detection.</em> EMNLP 2025. <a href="https://aclanthology.org/2025.emnlp-main.1593.pdf" target="_blank" rel="noopener noreferrer">ACL Anthology</a>.</li>
+          <li>Xu, X., Ni, C., Guo, X., Liu, S., Wang, X., Liu, K. y Yang, X. <em>Distinguishing LLM-Generated from Human-Written Code by Contrastive Learning.</em> ACM TOSEM, 2025. <a href="https://doi.org/10.1145/3705300" target="_blank" rel="noopener noreferrer">DOI 10.1145/3705300</a>.</li>
+          <li>Xu, J. et al. <em>One Size Does Not Fit All: Investigating Efficacy of Perplexity in Detecting LLM-Generated Code.</em> ACM TOSEM, 2025. <a href="https://doi.org/10.1145/3748506" target="_blank" rel="noopener noreferrer">DOI 10.1145/3748506</a>.</li>
+        </ol>
+        <h3>16.2 Fundamentos y herramientas</h3>
+        <ol class="references">
+          <li>McCabe, T. J. <em>A Complexity Measure.</em> IEEE Transactions on Software Engineering, 1976. <a href="https://doi.org/10.1109/TSE.1976.233837" target="_blank" rel="noopener noreferrer">DOI 10.1109/TSE.1976.233837</a>.</li>
+          <li>Python Software Foundation. <em>ast — Abstract Syntax Trees.</em> <a href="https://docs.python.org/3/library/ast.html" target="_blank" rel="noopener noreferrer">Documentación oficial</a>.</li>
+          <li>Astral. <em>Ruff documentation.</em> <a href="https://docs.astral.sh/ruff/" target="_blank" rel="noopener noreferrer">Documentación oficial</a>.</li>
+          <li>PyCQA. <em>Bandit documentation.</em> <a href="https://bandit.readthedocs.io/en/latest/" target="_blank" rel="noopener noreferrer">Documentación oficial</a>.</li>
+          <li>Radon. <em>Code metrics documentation.</em> <a href="https://radon.readthedocs.io/en/latest/" target="_blank" rel="noopener noreferrer">Documentación oficial</a>.</li>
+          <li>scikit-learn. <em>Text feature extraction.</em> <a href="https://scikit-learn.org/stable/modules/feature_extraction.html" target="_blank" rel="noopener noreferrer">Documentación oficial</a>.</li>
+          <li>Streamlit. <em>Documentation.</em> <a href="https://docs.streamlit.io/" target="_blank" rel="noopener noreferrer">Documentación oficial</a>.</li>
+          <li>GitHub. <em>Configuring a publishing source for your GitHub Pages site.</em> <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" target="_blank" rel="noopener noreferrer">Documentación oficial</a>.</li>
+        </ol>
+        <h3>16.3 Fuentes internas del proyecto</h3>
+        <ul class="references references--plain">
+          <li><code>README.md</code>: instalación, comandos y estado del prototipo.</li>
+          <li><code>DESIGN.md</code>: lenguaje visual original de la consola.</li>
+          <li><code>MANUAL_TESTING.md</code>: batería manual de 19 casos; no ejecutada.</li>
+          <li><code>tests/</code>: 40 pruebas automatizadas.</li>
+          <li><code>core/models.py</code>, <code>core/analyzer.py</code>, <code>core/file_manager.py</code> y <code>core/result_manager.py</code>: contratos y flujo.</li>
+          <li><code>modules/</code>, <code>services/</code> y <code>ml/</code>: implementación de motores, adaptadores y clasificador opcional.</li>
+        </ul>
+      </section>
+    </main>
+  </div>
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Prototipo local de análisis estático · interfaz en español</span>
-      <a href="https://github.com/anthony240406/laboratorio-analisis-codigo-python">Repositorio del proyecto</a>
+      <p><strong>Laboratorio de análisis automatizado de código Python</strong><span>Documentación técnica · noviembre de 2026</span></p>
+      <div class="footer-links">
+        <a data-config-link="documentation" href="#">Documentación</a>
+        <a data-config-link="repository" href="#">Repositorio</a>
+        <button class="button button--compact" type="button" data-launch disabled aria-describedby="access-status">
+          Probar prototipo <span aria-hidden="true">↗</span>
+        </button>
+      </div>
     </div>
   </footer>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Volver al inicio">
+    <span aria-hidden="true">↑</span>
+    <span>Inicio</span>
+  </button>
 </body>
 </html>

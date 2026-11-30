@@ -1,6 +1,6 @@
 # Despliegue del portal
 
-El portal es una extensión visual de la consola de auditoría: mantiene la paleta azul oscuro, los paneles claros y el lenguaje de severidad de `DESIGN.md`. No sustituye ni modifica el prototipo Streamlit; solo lo presenta y, cuando exista una URL pública, ofrece el acceso.
+El portal es la documentación técnica estática del prototipo Streamlit. No sustituye ni modifica `app.py` ni los módulos de análisis: solo presenta la arquitectura, los motores, las reglas, la guía de uso, la validación y las referencias, y ofrece accesos configurables al repositorio y al prototipo.
 
 ## Qué se publica
 
@@ -11,33 +11,30 @@ El workflow `.github/workflows/deploy-portal.yml` publica **únicamente** el con
 - `js/config.js`
 - `js/main.js`
 - `DEPLOY.md`
+- `assets/streamlit_desktop.png`
+- `assets/streamlit_mobile.png`
 
 El código Python del prototipo (`app.py`, `core/`, `modules/`, `services/`, `ml/`, `models/`, `tests/`, `manual_tests/`) queda fuera del artefacto de GitHub Pages. El workflow no ejecuta Streamlit ni instala dependencias del prototipo.
 
-## Configurar la URL del prototipo
+## Configuración centralizada
 
-La dirección pública de Streamlit se centraliza en un solo archivo:
+Todas las URLs del proyecto se leen desde un único archivo:
 
 ```js
-// portal/js/config.js
 window.PORTAL_CONFIG = Object.freeze({
-  streamlitUrl: ""
+  streamlitUrl: "<URL pública real del prototipo>",
+  repositoryUrl: "<URL pública real del repositorio>",
+  documentationUrl: "<URL pública real del portal>"
 });
 ```
 
-Mientras el valor sea una cadena vacía, los botones «Abrir prototipo» permanecen desactivados y el estado muestra «URL pendiente».
+No es necesario repetir esas direcciones en `index.html`, hojas de estilo ni capturas. Los enlaces del portal usan atributos `data-config-link` y los botones usan `data-launch`; `js/main.js` resuelve ambos a partir de `PORTAL_CONFIG`.
 
-Para activarlos:
-
-1. Despliega el prototipo Streamlit por separado y obtén su URL pública, por ejemplo `https://<tu-app>.streamlit.app`.
-2. Edita `portal/js/config.js` y sustituye `""` por esa URL.
-3. Guarda y envía el cambio a `main`.
-
-Solo se aceptan URLs `http` o `https`. Si el valor contiene otro protocolo o no puede analizarse, el portal mantiene el botón desactivado y muestra un mensaje de configuración.
+Solo se aceptan direcciones `http` o `https`. Si `streamlitUrl` está vacía o no es válida, los botones de prototipo permanecen desactivados y el estado lo indica. Las capturas incluidas fueron obtenidas de la URL pública real del prototipo durante la preparación del documento; no son montajes.
 
 ## Activar GitHub Pages desde la configuración del repositorio
 
-1. Entra en `https://github.com/anthony240406/laboratorio-analisis-codigo-python/settings/pages`.
+1. Entra en la configuración del repositorio indicada en `PORTAL_CONFIG.repositoryUrl`.
 2. En **Build and deployment**, dentro de **Source**, selecciona **GitHub Actions**.
 3. No selecciones **Deploy from a branch**: el sitio se genera con el workflow, no desde una rama.
 4. Si aparece la opción **Enforce HTTPS**, dejarla activada cuando el dominio `*.github.io` esté disponible.
@@ -47,16 +44,17 @@ Solo se aceptan URLs `http` o `https`. Si el valor contiene otro protocolo o no 
 1. Confirma que la rama sea `main`.
 2. Haz commit y push de los cambios en `portal/` o en el workflow.
 3. Abre la pestaña **Actions** del repositorio y espera el trabajo **Desplegar portal**.
-4. Al terminar, el resumen del deployment muestra la URL pública del portal, normalmente `https://anthony240406.github.io/laboratorio-analisis-codigo-python/`.
+4. Al terminar, el resumen del deployment muestra la URL pública del portal, que también está centralizada en `PORTAL_CONFIG.documentationUrl`.
 5. Si necesitas republicar sin cambiar archivos, ejecuta el workflow manualmente con **Run workflow**.
 
 El workflow se dispara solo cuando cambian archivos bajo `portal/` o el propio `.github/workflows/deploy-portal.yml`.
 
 ## Comprobación rápida después de publicar
 
-- La portada carga con el título «Auditoría estática de código Python, sin ejecutar una sola línea.»
-- Con `streamlitUrl: ""`, los botones están desactivados y el estado indica «URL pendiente».
-- Tras configurar la URL y republicar, el estado indica «Enlace listo» y el botón abre el prototipo en una pestaña nueva.
+- La portada carga con el título «Laboratorio de análisis automatizado de código Python».
+- El índice lateral marca la sección activa y los enlaces llevan a los 16 capítulos.
+- Tras configurar la URL real, el estado indica «Enlace listo» y cada botón abre el prototipo en una pestaña nueva.
+- Los enlaces de repositorio y documentación se resuelven desde `config.js`, no desde texto duplicado.
 - En el código fuente de la página no aparecen rutas como `/app.py`, `/core/` ni `/modules/`.
 
 ## Solución de problemas
@@ -67,7 +65,7 @@ El workflow se dispara solo cuando cambian archivos bajo `portal/` o el propio `
 | El workflow no se ejecuta | Los cambios deben estar en `main` y dentro de `portal/` o del propio workflow. También puedes usar **Run workflow**. |
 | El botón sigue desactivado | Abre `portal/js/config.js` en la URL publicada y confirma que `streamlitUrl` contiene la dirección definitiva. |
 | El botón se abre pero la app no carga | La URL de Streamlit debe ser pública y aceptar `http` o `https`; este portal no despliega el prototipo. |
-| El sitio muestra estilos sin aplicar | Confirma que `css/styles.css` y `js/main.js` estén incluidos dentro de `portal/` y que el workflow use `path: portal`. |
+| El sitio muestra estilos sin aplicar | Confirma que `css/styles.css`, `js/main.js` y `assets/` estén incluidos dentro de `portal/` y que el workflow use `path: portal`. |
 
 ## Relación con el prototipo
 
