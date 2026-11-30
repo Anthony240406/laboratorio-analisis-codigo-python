@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from core.models import SourceFile
-from ml.classifier import ClassifierBundle
+from ml.classifier import ClassifierBundle, Prediction
 from ml.feature_extractor import extract_features
 from modules import ai_detection
 from modules.ai_detection import analyze_ai
@@ -70,6 +70,13 @@ def tercero():
     return 3
 '''
 
+QUIET_CODE = """def sumar(valor_uno, valor_dos):
+    primera = valor_uno
+    segunda = valor_dos
+    resultado = primera + segunda
+    return resultado
+"""
+
 
 def test_structural_features_differ_between_files() -> None:
     simple = extract_features("x = 1\n")
@@ -125,3 +132,56 @@ def test_control_and_docstring_indicators_are_exposed() -> None:
     assert documented["avg_docstring_length"] >= 80
     doc_report = analyze_ai([SourceFile("main.py", LONG_DOCSTRINGS_CODE)]).details["report"]
     assert any(item.rule_id == "AI008" for item in doc_report.indicators)
+
+
+def _bundle() -> ClassifierBundle:
+    return ClassifierBundle(
+        pipeline=object(),
+        metadata={
+            "trained_at": "2026-01-01",
+            "decision_threshold": 0.58,
+            "abstention_margin": 0.1,
+        },
+    )
+
+
+def _prediction(label: str, probability: float, abstained: bool = False) -> Prediction:
+    return Prediction(
+        label=label,
+        confidence=None if abstained else probability,
+        probability_ia=probability,
+        abstained=abstained,
+        reason="Prueba de integración.",
+        text=f"{label} (P(IA)={probability:.2f})",
+    )
+
+
+def test_model_signal_is_combined_with_quiet_heuristics(monkeypatch) -> None:
+    monkeypatch.setattr(ai_detection, "load_classifier", _bundle)
+    monkeypatch.setattr(
+        ai_detection, "predict_details", lambda _bundle, _code: _prediction("ia", 0.82)
+    )
+    monkeypatch.setattr(ai_detection, "predict", lambda _bundle, _code: "ia (confianza 82%)")
+
+    report = analyze_ai([SourceFile("main.py", QUIET_CODE)]).details["report"]
+
+    assert report.model_available is True
+    assert report.status == "indicios"
+    assert "P(IA)" in (report.classification or "")
+
+
+def test_abstention_keeps_insufficient_when_heuristics_are_quiet(monkeypatch) -> None:
+    monkeypatch.setattr(ai_detection, "load_classifier", _bundle)
+    monkeypatch.setattr(
+        ai_detection,
+        "predict_details",
+        lambda _bundle, _code: _prediction("insuficiente", 0.52, abstained=True),
+    )
+    monkeypatch.setattr(
+        ai_detection, "predict", lambda _bundle, _code: "humano (confianza 48%)"
+    )
+
+    report = analyze_ai([SourceFile("main.py", QUIET_CODE)]).details["report"]
+
+    assert report.status == "insuficiente"
+    assert "insuficiente" in (report.classification or "")

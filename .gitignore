@@ -26,4 +26,10 @@ reports/*
 # Modelos y datos privados
 models/*.joblib
 models/*.pkl
+!models/ai_classifier.joblib
+!models/training_metadata.json
+!models/evaluation_metrics.json
+!models/confusion_matrix.png
+data/raw/
+data/AIGCodeSet_processed.csv
 data/private/

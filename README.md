@@ -23,8 +23,8 @@ core/result_manager.py  Deduplicación, filtrado y resumen de hallazgos.
 modules/            Motores: ai_detection, error_detection, bad_practices.
 services/           Envoltorios de Ruff, Bandit, Radon y generación de informes.
 ml/                 Extracción de características, clasificador y script de entrenamiento.
-models/             Artefactos entrenados por este proyecto (vacío hasta entrenar).
-data/               Dataset etiquetado con procedencia documentada (vacío).
+models/             Artefactos entrenados por este proyecto (modelo, metadatos, métricas y matriz).
+data/               Dataset AIGCodeSet original y normalizado, con procedencia documentada.
 examples/           Código de demostración para probar la interfaz.
 tests/              Pruebas Pytest de todos los componentes.
 reports/            Informes locales generados por el usuario; no se versionan.
@@ -45,6 +45,7 @@ La lógica de análisis no vive en `app.py`. Cada motor devuelve `ModuleResult` 
 | `radon` | Complejidad ciclomática, Halstead, líneas e índice de mantenibilidad. |
 | `scikit-learn` | TF-IDF, clasificador experimental y métricas de validación. |
 | `joblib` | Serialización del modelo entrenado; se declara explícitamente porque `ml/` lo importa directamente. |
+| `matplotlib` | Generación local de la imagen de la matriz de confusión; sin servicio externo. |
 | `pytest` | Pruebas automatizadas de los componentes. |
 
 No se añadieron editores de código ni servicios externos de pago. El resaltado de sintaxis se limita a la fuente monoespaciada nativa; `st.code` se usa para evidencias.
@@ -99,17 +100,28 @@ python -m compileall -q app.py core modules services ml tests
 ruff check .
 ```
 
-Resultado real de la verificación inicial: **31 pruebas aprobadas en 19,63 s**; `compileall` y `ruff check .` sin errores; Streamlit respondió `200 ok` en `/_stcore/health`. Tras la corrección de brechas se registró: **40 pruebas aprobadas en 39,93 s**; `compileall` y `ruff check .` sin errores; Streamlit respondió `200 ok` en `/_stcore/health`.
+Resultado real de la verificación inicial: **31 pruebas aprobadas en 19,63 s**; `compileall` y `ruff check .` sin errores; Streamlit respondió `200 ok` en `/_stcore/health`. Tras la corrección de brechas se registró: **40 pruebas aprobadas en 39,93 s**; `compileall` y `ruff check .` sin errores; Streamlit respondió `200 ok` en `/_stcore/health`. Tras integrar AIGCodeSet: **47 pruebas aprobadas en 30,36 s**; `compileall` y `ruff check .` sin errores; Streamlit respondió `200 ok` en `/_stcore/health`.
 
-## Estado del clasificador de IA
+## Dataset y clasificador de IA
 
-El clasificador aparece como **no disponible**. No existe dataset etiquetado con procedencia documentada ni modelo validado en `models/`. El formato esperado es `data/dataset.csv` con columnas `code`, `label` (`humano`, `ia`, `asistido`) y `project_id`. El entrenamiento separa entrenamiento y evaluación por proyecto e informa precisión, recall, F1 y matriz de confusión:
+El clasificador se entrena con [AIGCodeSet](https://huggingface.co/datasets/basakdemirok/AIGCodeSet), licencia **CDLA Permissive 2.0**. Los CSV originales se descargan a `data/raw/AIGCodeSet/` y se normalizan a `data/AIGCodeSet_processed.csv`. La etiqueta original `0` se convierte en `humano` y la `1` en `ia`; no existe una tercera clase de «asistido».
 
 ```powershell
-python -m ml.train_model --dataset data/dataset.csv --models-dir models
+python -m ml.dataset --raw-dir data/raw/AIGCodeSet --output data/AIGCodeSet_processed.csv
+python -m ml.train_model --dataset data/AIGCodeSet_processed.csv --models-dir models --classifier auto --force
 ```
 
-No se generan muestras sintéticas de entrenamiento y las heurísticas no se presentan como clasificación de modelo.
+`python -m ml.dataset` guarda `problem_id`, `submission_id`, `source_model` (columna original `LLM`), `status_in_folder`, `code`, `label` y la fuente del dataset. Descarta código vacío, con menos de 40 caracteres o menos de 5 líneas, y duplicados por proyecto, etiqueta y código. `submission_id`, `source_model` y `status_in_folder` quedan fuera del modelo para no filtrar la procedencia.
+
+`python -m ml.train_model` usa `StratifiedGroupKFold` agrupado por `problem_id` con semilla `42`: 5000 muestras de entrenamiento, 1007 de validación y 999 de prueba; ningún proyecto aparece en dos particiones. Prueba Regresión Logística, SVM lineal y Random Forest con validación cruzada agrupada. Selecciona por F1 macro en validación, ajusta el umbral de decisión en validación y evalúa la prueba una sola vez.
+
+Artefactos generados en `models/`: `ai_classifier.joblib`, `training_metadata.json`, `evaluation_metrics.json` y `confusion_matrix.png`. La versión de scikit-learn queda fijada en `requirements.txt` y se comprueba al cargar el modelo. La versión instalada durante el entrenamiento fue scikit-learn `1.9.1`.
+
+Resultado real del entrenamiento: se seleccionó **Regresión Logística** (F1 macro de validación cruzada: logistic `0.7014`, SVM `0.6995`, forest `0.6356`). En la partición de prueba: exactitud `0.7568`, exactitud equilibrada `0.7138`, F1 macro `0.7227`, F1 ponderado `0.7471`, ROC-AUC `0.8018` y precisión media `0.7634`. Umbral `0.58`, zona de abstención `±0.10` y tasa de abstención en prueba `0.2472`. Matriz de confusión (filas reales, columnas estimadas; orden `humano`, `ia`): `[[553, 72], [171, 203]]`.
+
+La estimación binaria se combina con los indicadores AI000–AI009. Si el modelo entra en la zona de abstención o el código es demasiado pequeño, el estado es `insuficiente`. Si las señales no coinciden, se conservan ambas en la explicación. La interfaz muestra «Clasificador ML activo» cuando el artefacto es válido y «Análisis heurístico activo» cuando no lo está; en ningún caso se afirma autoría.
+
+No se generan muestras sintéticas de entrenamiento y las heurísticas no se presentan como clasificación de modelo. Los CSV originales y el dataset normalizado no se versionan; los artefactos del modelo sí quedan disponibles localmente para ejecutar la aplicación sin repetir el entrenamiento.
 
 ## Límites de esta etapa
 

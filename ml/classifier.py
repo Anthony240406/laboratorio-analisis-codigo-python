@@ -1,35 +1,66 @@
-"""Carga y uso del clasificador experimental entrenado por el proyecto."""
+"""Carga y uso del clasificador entrenado por el proyecto."""
 
 from __future__ import annotations
 
 import json
 import logging
 from dataclasses import dataclass
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
-from typing import Any
 
 from joblib import load
 
 from ml.feature_extractor import extract_features
 
 logger = logging.getLogger(__name__)
-SCHEMA_VERSION = 1
+
+SCHEMA_VERSION = 2
 MODEL_FILE = "ai_classifier.joblib"
 METADATA_FILE = "training_metadata.json"
-LABELS = ("humano", "ia", "asistido")
+EVALUATION_FILE = "evaluation_metrics.json"
+CONFUSION_IMAGE = "confusion_matrix.png"
+LABELS = ("humano", "ia")
+CLASSIFIERS = ("logistic", "svm", "forest")
+MIN_CODE_CHARS = 40
+MIN_CODE_LINES = 5
 
 
 @dataclass(frozen=True)
 class ClassifierBundle:
-    """Modelo local y metadatos que validan su procedencia."""
+    """Modelo local y metadatos verificados antes de su uso."""
 
-    pipeline: Any
-    metadata: dict[str, Any]
+    pipeline: object
+    metadata: dict
+
+
+@dataclass(frozen=True)
+class Prediction:
+    """Estimación estructurada con abstención y probabilidad de IA."""
+
+    label: str
+    confidence: float | None
+    probability_ia: float | None
+    abstained: bool
+    reason: str
+    text: str
 
 
 def models_directory() -> Path:
     """Devuelve el directorio de artefactos entrenados por el proyecto."""
     return Path(__file__).resolve().parents[1] / "models"
+
+
+def _version_prefix(value: str) -> str:
+    """Devuelve la pareja mayor.menor de una versión instalada."""
+    return ".".join(value.split(".")[:2])
+
+
+def _installed_sklearn() -> str:
+    """Devuelve la versión instalada de scikit-learn."""
+    try:
+        return version("scikit-learn")
+    except PackageNotFoundError:
+        return "desconocida"
 
 
 def load_classifier() -> ClassifierBundle | None:
@@ -45,8 +76,17 @@ def load_classifier() -> ClassifierBundle | None:
             raise ValueError("Versión de metadatos no compatible.")
         if set(metadata.get("labels", [])) != set(LABELS):
             raise ValueError("Etiquetas del modelo no reconocidas.")
-        if "metrics" not in metadata:
+        if metadata.get("classifier") not in CLASSIFIERS:
+            raise ValueError("Estimador del modelo no reconocido.")
+        metrics = metadata.get("metrics")
+        if not isinstance(metrics, dict) or not metrics:
             raise ValueError("Faltan métricas de validación.")
+        expected_sklearn = metadata.get("sklearn_version")
+        installed_sklearn = _installed_sklearn()
+        if expected_sklearn and _version_prefix(str(expected_sklearn)) != _version_prefix(
+            installed_sklearn
+        ):
+            raise ValueError("Versión de scikit-learn incompatible con el artefacto.")
         pipeline = load(model_path)
         return ClassifierBundle(pipeline=pipeline, metadata=metadata)
     except Exception:
@@ -67,9 +107,77 @@ def classifier_status() -> str:
     )
 
 
+def _record(code: str) -> dict:
+    """Construye el registro admitido por el pipeline."""
+    return {"code": code, "features": extract_features(code)}
+
+
+def _probability_ia(pipeline: object, record: dict) -> float | None:
+    """Obtiene P(IA) si el estimador expone probabilidades."""
+    if not hasattr(pipeline, "predict_proba"):
+        return None
+    probabilities = pipeline.predict_proba([record])[0]
+    classifier = pipeline.named_steps.get("classifier")
+    classes = list(getattr(classifier, "classes_", []))
+    if "ia" not in classes or len(classes) != len(probabilities):
+        return None
+    return float(probabilities[classes.index("ia")])
+
+
+def predict_details(bundle: ClassifierBundle, code: str) -> Prediction:
+    """Estima la clase con umbral y abstención; nunca demuestra autoría."""
+    record = _record(code)
+    probability = _probability_ia(bundle.pipeline, record)
+    threshold = float(bundle.metadata.get("decision_threshold", 0.5))
+    margin = float(bundle.metadata.get("abstention_margin", 0.1))
+
+    if probability is None:
+        label = str(bundle.pipeline.predict([record])[0])
+        confidence: float | None = None
+        return Prediction(
+            label=label,
+            confidence=confidence,
+            probability_ia=None,
+            abstained=False,
+            reason="El estimador no expone probabilidades.",
+            text=f"{label} (sin probabilidad)",
+        )
+
+    if len(code.strip()) < MIN_CODE_CHARS or len(code.splitlines()) < MIN_CODE_LINES:
+        return Prediction(
+            label="insuficiente",
+            confidence=None,
+            probability_ia=probability,
+            abstained=True,
+            reason="Muestra demasiado pequeña para estimar con fiabilidad.",
+            text=f"insuficiente (muestra pequeña, P(IA)={probability:.2f})",
+        )
+
+    if threshold - margin <= probability <= threshold + margin:
+        return Prediction(
+            label="insuficiente",
+            confidence=None,
+            probability_ia=probability,
+            abstained=True,
+            reason="Probabilidad dentro de la zona de abstención.",
+            text=f"insuficiente (zona de abstención, P(IA)={probability:.2f})",
+        )
+
+    label = "ia" if probability >= threshold else "humano"
+    confidence = probability if label == "ia" else 1 - probability
+    return Prediction(
+        label=label,
+        confidence=confidence,
+        probability_ia=probability,
+        abstained=False,
+        reason="Probabilidad fuera de la zona de abstención.",
+        text=f"{label} (confianza {confidence:.0%}, P(IA)={probability:.2f})",
+    )
+
+
 def predict(bundle: ClassifierBundle, code: str) -> str:
     """Estima una etiqueta con el modelo validado; nunca demuestra autoría."""
-    record = {"code": code, "features": extract_features(code)}
+    record = _record(code)
     label = str(bundle.pipeline.predict([record])[0])
     confidence = None
     if hasattr(bundle.pipeline, "predict_proba"):

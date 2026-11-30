@@ -15,7 +15,7 @@ from core.file_manager import (
 )
 from core.models import AnalysisResult, Finding
 from core.result_manager import filter_findings
-from ml.classifier import classifier_status
+from ml.classifier import load_classifier
 from services.report_service import build_csv_report, build_json_report
 
 logger = logging.getLogger(__name__)
@@ -53,6 +53,25 @@ def _clear_editor() -> None:
     st.session_state["code_editor"] = ""
 
 
+@st.cache_resource(show_spinner=False)
+def _cached_model_info() -> tuple[str, str, str]:
+    """Devuelve el estado del modelo una sola vez por sesión."""
+    bundle = load_classifier()
+    if bundle is None:
+        return (
+            "Análisis heurístico activo",
+            "gray",
+            "Sin modelo validado; se muestran solo indicadores explicables.",
+        )
+    metrics = bundle.metadata.get("metrics", {})
+    detail = (
+        f"{bundle.metadata.get('classifier', 'modelo')} · "
+        f"F1 macro {metrics.get('f1_macro', 'n/d')} · "
+        f"ROC-AUC {metrics.get('roc_auc', 'n/d')}"
+    )
+    return "Clasificador ML activo", "green", detail
+
+
 def _editor_css() -> None:
     """Aplica tipografía monoespaciada al editor nativo."""
     st.html(
@@ -75,16 +94,16 @@ def _render_header() -> None:
         "Análisis estático local de código fuente: indicios de generación por IA, "
         "errores detectables y malas prácticas. El código proporcionado nunca se ejecuta."
     )
-    with st.grid(3):
-        with st.container(border=True):
-            st.markdown("**:material/psychology: Indicios de IA**")
-            st.caption("Heurísticas reproducibles y clasificador ML opcional.")
-        with st.container(border=True):
-            st.markdown("**:material/bug_report: Errores**")
-            st.caption("AST, Ruff y Bandit sobre el código fuente.")
-        with st.container(border=True):
-            st.markdown("**:material/verified: Malas prácticas**")
-            st.caption("Radon, Ruff y reglas propias de mantenibilidad.")
+    columns = st.columns(3)
+    with columns[0], st.container(border=True):
+        st.markdown("**:material/psychology: Indicios de IA**")
+        st.caption("Heurísticas reproducibles y clasificador ML local.")
+    with columns[1], st.container(border=True):
+        st.markdown("**:material/bug_report: Errores**")
+        st.caption("AST, Ruff y Bandit sobre el código fuente.")
+    with columns[2], st.container(border=True):
+        st.markdown("**:material/verified: Malas prácticas**")
+        st.caption("Radon, Ruff y reglas propias de mantenibilidad.")
 
 
 def _render_input() -> list:
@@ -283,18 +302,25 @@ def _select_finding(findings: list[Finding], view: str, key: str, alt: str) -> N
 
 def _render_summary(result: AnalysisResult) -> None:
     """Muestra el resumen general, filtros y descargas."""
-    with st.grid(3):
+    first_row = st.columns(3)
+    with first_row[0]:
         _render_metric("Archivos analizados", len(result.files))
+    with first_row[1]:
         _render_metric("Módulos ejecutados", len(result.modules))
+    with first_row[2]:
         _render_metric("Hallazgos", len(result.findings))
+    second_row = st.columns(3)
+    with second_row[0]:
         _render_metric(
             "Severidad alta",
             sum(item.severity in {"critical", "high"} for item in result.findings),
         )
+    with second_row[1]:
         _render_metric(
             "Severidad media",
             sum(item.severity == "medium" for item in result.findings),
         )
+    with second_row[2]:
         _render_metric(
             "Informativos",
             sum(item.severity == "info" for item in result.findings),
@@ -386,6 +412,10 @@ def _render_ai(result: AnalysisResult) -> None:
     st.markdown("**Explicación del análisis**")
     st.write(report.explanation)
     st.markdown("**Disponibilidad del clasificador ML**")
+    if report.model_available:
+        st.badge("Clasificador ML activo", color="green", icon=":material/check_circle:")
+    else:
+        st.badge("Análisis heurístico activo", color="gray", icon=":material/psychology:")
     st.write(report.model_status)
     st.markdown("**Indicadores heurísticos**")
     if report.indicators:
@@ -440,7 +470,9 @@ def main() -> None:
     with st.sidebar:
         st.markdown("**:material/shield: Auditor de código**")
         st.caption("Prototipo local para laboratorio de análisis estático.")
-        st.markdown(f"**Clasificador ML:** {classifier_status()}")
+        model_label, model_color, model_detail = _cached_model_info()
+        st.badge(model_label, color=model_color, icon=":material/smart_toy:")
+        st.caption(model_detail)
         st.caption(
             "El código del usuario no se ejecuta, no se envía a servicios externos "
             "y se elimina al finalizar el análisis."

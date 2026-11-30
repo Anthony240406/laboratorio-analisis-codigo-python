@@ -2,9 +2,19 @@
 
 from __future__ import annotations
 
+import logging
+
 from core.models import AiIndicator, AiReport, Finding, ModuleResult, SourceFile
-from ml.classifier import ClassifierBundle, load_classifier, predict
+from ml.classifier import (
+    ClassifierBundle,
+    Prediction,
+    load_classifier,
+    predict,
+    predict_details,
+)
 from ml.feature_extractor import extract_features
+
+logger = logging.getLogger(__name__)
 
 WARNING = (
     "Estos indicadores describen patrones del código, no a su autor. "
@@ -185,11 +195,27 @@ def _indicators(features: dict[str, float], path: str) -> list[AiIndicator]:
     return items
 
 
-def _status(features: dict[str, float], indicators: list[AiIndicator]) -> str:
-    """Clasifica la suficiencia de la observación heurística."""
+def _status(
+    features: dict[str, float],
+    indicators: list[AiIndicator],
+    predictions: list[Prediction | None],
+) -> str:
+    """Combina heurísticas y estimación del modelo sin afirmar autoría."""
     if not features.get("parseable", 0.0) or features.get("lines", 0) < 5:
-        return "insuficiente"
-    return "indicios" if len(indicators) >= 2 else "sin_indicios"
+        heuristic_status = "insuficiente"
+    else:
+        heuristic_status = "indicios" if len(indicators) >= 2 else "sin_indicios"
+
+    valid = [item for item in predictions if item is not None]
+    if not valid:
+        return heuristic_status
+    ml_ia = any(item.label == "ia" for item in valid)
+    ml_humano = any(item.label == "humano" for item in valid)
+    if heuristic_status == "indicios" or ml_ia:
+        return "indicios"
+    if heuristic_status == "sin_indicios" and ml_humano:
+        return "sin_indicios"
+    return "insuficiente"
 
 
 def _as_findings(indicators: list[AiIndicator], path: str) -> list[Finding]:
@@ -241,16 +267,39 @@ def analyze_ai(sources: list[SourceFile]) -> ModuleResult:
 
     bundle: ClassifierBundle | None = load_classifier()
     classification = None
+    ml_predictions: list[Prediction | None] = []
+    model_summary = ""
     if bundle is None:
         model_status = "No disponible: no existe un modelo entrenado y validado en models/."
     else:
+        threshold = bundle.metadata.get("decision_threshold", 0.5)
+        margin = bundle.metadata.get("abstention_margin", 0.1)
         model_status = (
             f"Disponible: {bundle.metadata.get('trained_at', 'fecha desconocida')}. "
-            "La estimación no demuestra autoría."
+            f"Umbral IA {threshold} con abstención ±{margin}. "
+            "Estimación binaria; no demuestra autoría."
         )
-        predictions = [predict(bundle, source.content) for source in sources]
-        classification = "; ".join(
-            f"{source.path}: {value}" for source, value in zip(sources, predictions)
+        parts: list[str] = []
+        for source in sources:
+            detail: Prediction | None = None
+            try:
+                detail = predict_details(bundle, source.content)
+            except Exception:
+                logger.warning(
+                    "No se pudo estimar con detalle; se usa la estimación básica",
+                    exc_info=True,
+                )
+            text = detail.text if detail is not None else predict(bundle, source.content)
+            ml_predictions.append(detail)
+            parts.append(f"{source.path}: {text}")
+        classification = "; ".join(parts)
+        valid = [item for item in ml_predictions if item is not None]
+        ia_count = sum(item.label == "ia" for item in valid)
+        humano_count = sum(item.label == "humano" for item in valid)
+        abstain_count = sum(item.abstained for item in valid)
+        model_summary = (
+            f" El modelo estimó {ia_count} archivo(s) como IA, {humano_count} como humano "
+            f"y {abstain_count} en zona de abstención."
         )
         findings.append(
             Finding(
@@ -266,7 +315,7 @@ def analyze_ai(sources: list[SourceFile]) -> ModuleResult:
                 description=classification,
                 evidence=model_status,
                 recommendation="Contraste la estimación con evidencia de procedencia.",
-                confidence="media",
+                confidence="media" if any(not item.abstained for item in valid) else "baja",
             )
         )
 
@@ -275,13 +324,22 @@ def analyze_ai(sources: list[SourceFile]) -> ModuleResult:
         for key in all_features[0]
         if isinstance(all_features[0].get(key), (int, float))
     }
+    valid_predictions = [item for item in ml_predictions if item is not None]
+    explanation = (
+        f"Se analizaron {len(sources)} archivo(s) y se observaron "
+        f"{len(indicators)} indicador(es) con umbrales configurados."
+    )
+    if model_summary:
+        explanation += model_summary
+    if valid_predictions:
+        heuristic_ia = len(indicators) >= 2
+        model_ia = any(item.label == "ia" for item in valid_predictions)
+        if heuristic_ia != model_ia:
+            explanation += " Las señales heurísticas y del modelo no coinciden; se conservan ambas."
     report = AiReport(
-        status=_status(overall_features, indicators),
+        status=_status(overall_features, indicators, ml_predictions),
         indicators=tuple(indicators),
-        explanation=(
-            f"Se analizaron {len(sources)} archivo(s) y se observaron "
-            f"{len(indicators)} indicador(es) con umbrales configurados."
-        ),
+        explanation=explanation,
         warning=WARNING,
         model_status=model_status,
         model_available=bundle is not None,

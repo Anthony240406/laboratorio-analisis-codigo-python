@@ -12,7 +12,7 @@ Prototipo web local para análisis estático de código Python. Tres motores: de
 - `services/`: envoltorios de herramientas externas (Ruff, Bandit, Radon) y generación de informes.
 - `ml/`: extracción de características, clasificador scikit-learn y script de entrenamiento.
 - `models/`: artefactos entrenados por el proyecto (nunca artefactos subidos por usuarios).
-- `data/`: datasets etiquetados con procedencia documentada. Vacío hasta que se aporten datos reales.
+- `data/`: datasets etiquetados con procedencia documentada; AIGCodeSet real normalizado en `AIGCodeSet_processed.csv`.
 - `tests/`: pruebas Pytest de todos los componentes.
 - `reports/`: informes generados localmente; no se versionan.
 
@@ -63,4 +63,4 @@ python -m pytest -q
 
 ## Límites de la etapa actual
 
-Sin autenticación, base de datos, despliegue, landing page, blog ni llamadas a IA externa. El clasificador ML queda en modo "no disponible" hasta que exista un dataset etiquetado real y un modelo entrenado y validado en `models/`.
+Sin autenticación, base de datos, despliegue, landing page, blog ni llamadas a IA externa. El clasificador ML binario usa AIGCodeSet y queda activo mientras los artefactos validados existan en `models/`; si faltan o son incompatibles, se muestra solo el análisis heurístico.
