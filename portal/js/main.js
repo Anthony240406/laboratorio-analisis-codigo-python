@@ -163,4 +163,60 @@
     link.setAttribute("target", "_blank");
     link.setAttribute("rel", "noopener noreferrer");
   });
+
+  function closePanel(panelId, toggleId) {
+    var panel = document.getElementById(panelId);
+    var toggle = document.getElementById(toggleId);
+    if (!panel || !panel.classList.contains("is-open")) {
+      return;
+    }
+    panel.classList.remove("is-open");
+    if (toggle) {
+      toggle.setAttribute("aria-expanded", "false");
+    }
+  }
+
+  tocLinks.forEach(function (link) {
+    link.addEventListener("click", function () {
+      closePanel("toc-shell", "toc-toggle");
+    });
+  });
+
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll(".site-nav a[href^='#']"));
+  navLinks.forEach(function (link) {
+    link.addEventListener("click", function () {
+      closePanel("primary-nav", "nav-toggle");
+    });
+  });
+
+  var codeBlocks = Array.prototype.slice.call(document.querySelectorAll(".code-block"));
+  codeBlocks.forEach(function (block) {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) {
+      return;
+    }
+    var shell = document.createElement("div");
+    shell.className = "code-shell";
+    block.parentNode.insertBefore(shell, block);
+    shell.appendChild(block);
+
+    var copyButton = document.createElement("button");
+    copyButton.className = "copy-button";
+    copyButton.type = "button";
+    copyButton.textContent = "Copiar";
+    copyButton.setAttribute("aria-label", "Copiar el contenido de este bloque de código");
+    copyButton.addEventListener("click", function () {
+      navigator.clipboard.writeText(block.textContent).then(function () {
+        copyButton.textContent = "Copiado";
+        window.setTimeout(function () {
+          copyButton.textContent = "Copiar";
+        }, 1800);
+      }).catch(function () {
+        copyButton.textContent = "No disponible";
+        window.setTimeout(function () {
+          copyButton.textContent = "Copiar";
+        }, 1800);
+      });
+    });
+    shell.appendChild(copyButton);
+  });
 }());

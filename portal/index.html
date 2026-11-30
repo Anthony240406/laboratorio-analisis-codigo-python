@@ -24,10 +24,10 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="#01-presentacion" aria-label="Ir a la presentación del portal">
-        <span class="brand-mark" aria-hidden="true">AP</span>
+        <span class="brand-mark" aria-hidden="true">LA</span>
         <span class="brand-text">
-          <strong>Laboratorio</strong>
-          <span>análisis estático de Python</span>
+          <strong>Laboratorio de análisis de código Python</strong>
+          <span>Identificador del laboratorio · DAIS</span>
         </span>
       </a>
       <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
@@ -42,6 +42,9 @@
         <a href="#15-validacion">Validación</a>
         <a href="#16-referencias">Referencias</a>
       </nav>
+      <button class="button button--header" type="button" data-launch disabled aria-describedby="access-status">
+        Probar prototipo <span aria-hidden="true">↗</span>
+      </button>
       <span class="header-state" id="header-state">Comprobando enlace…</span>
     </div>
   </header>
@@ -78,7 +81,7 @@
     <main class="doc-main" id="contenido">
       <section class="hero" id="01-presentacion" aria-labelledby="titulo-01">
         <div class="hero-copy">
-          <p class="kicker">Documentación técnica · prototipo local · noviembre de 2026</p>
+          <p class="kicker">Laboratorio universitario · documentación técnica · noviembre de 2026</p>
           <h1 id="titulo-01">Laboratorio de análisis automatizado de código Python</h1>
           <p class="lede">Una consola de análisis estático que examina código sin ejecutarlo, combina tres lentes —indicios de IA, errores y malas prácticas— y devuelve hallazgos explicables, filtrables y descargables.</p>
           <div class="meta-grid">
@@ -107,45 +110,50 @@
           <svg class="diagram" viewBox="0 0 620 430" role="img" aria-labelledby="hero-svg-title hero-svg-desc">
             <title id="hero-svg-title">Tres lentes de análisis sobre un mismo archivo de código</title>
             <desc id="hero-svg-desc">Un archivo Python se analiza en paralelo mediante indicios de IA, errores estáticos y malas prácticas; los tres resultados convergen en un informe.</desc>
-            <g class="diagram-source">
-              <rect x="210" y="18" width="200" height="82" rx="14"/>
-              <text x="310" y="48" text-anchor="middle" class="svg-label">código.py</text>
-              <text x="310" y="72" text-anchor="middle" class="svg-small">editor · .py · ZIP</text>
+            <defs>
+              <marker id="portal-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+                <path class="arrow-tip" d="M0,0 L0,6 L9,3 z" style="fill:#2563EB;stroke:none" />
+              </marker>
+            </defs>
+            <g class="diagram-source" fill="#EAF2FF" stroke="#2563EB" stroke-width="2" stroke-linecap="round">
+              <rect x="210" y="18" width="200" height="82" rx="14" fill="#EAF2FF" stroke="#2563EB" stroke-width="2"/>
+              <text x="310" y="48" text-anchor="middle" class="svg-label" fill="#172B45" stroke="none" font-family="Source Sans 3, sans-serif" font-size="17" font-weight="700">código.py</text>
+              <text x="310" y="72" text-anchor="middle" class="svg-small" fill="#5D6B82" stroke="none" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="500">editor · .py · ZIP</text>
             </g>
-            <g class="diagram-links">
+            <g class="diagram-links" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" marker-end="url(#portal-arrow)">
               <path d="M270 100 L150 176"/>
               <path d="M310 100 L310 176"/>
               <path d="M350 100 L470 176"/>
             </g>
-            <g class="diagram-node diagram-ai">
-              <rect x="50" y="176" width="200" height="104" rx="16"/>
-              <text x="150" y="207" text-anchor="middle" class="svg-label">Indicios de IA</text>
-              <text x="150" y="232" text-anchor="middle" class="svg-small">AI000–AI009</text>
-              <text x="150" y="254" text-anchor="middle" class="svg-small">AST + texto</text>
+            <g class="diagram-node diagram-ai" fill="#F4EEFF" stroke="#7C3AED" stroke-width="2" stroke-linecap="round">
+              <rect x="50" y="176" width="200" height="104" rx="16" fill="#F4EEFF" stroke="#7C3AED" stroke-width="2"/>
+              <text x="150" y="207" text-anchor="middle" class="svg-label" fill="#172B45" stroke="none" font-family="Source Sans 3, sans-serif" font-size="17" font-weight="700">Indicios de IA</text>
+              <text x="150" y="232" text-anchor="middle" class="svg-small" fill="#5D6B82" stroke="none" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="500">AI000–AI009</text>
+              <text x="150" y="254" text-anchor="middle" class="svg-small" fill="#5D6B82" stroke="none" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="500">AST + texto</text>
             </g>
-            <g class="diagram-node diagram-errors">
-              <rect x="245" y="176" width="130" height="104" rx="16"/>
-              <text x="310" y="207" text-anchor="middle" class="svg-label">Errores</text>
-              <text x="310" y="232" text-anchor="middle" class="svg-small">AST · Ruff</text>
-              <text x="310" y="254" text-anchor="middle" class="svg-small">Bandit</text>
+            <g class="diagram-node diagram-errors" fill="#FDECEC" stroke="#DC4545" stroke-width="2" stroke-linecap="round">
+              <rect x="245" y="176" width="130" height="104" rx="16" fill="#FDECEC" stroke="#DC4545" stroke-width="2"/>
+              <text x="310" y="207" text-anchor="middle" class="svg-label" fill="#172B45" stroke="none" font-family="Source Sans 3, sans-serif" font-size="17" font-weight="700">Errores</text>
+              <text x="310" y="232" text-anchor="middle" class="svg-small" fill="#5D6B82" stroke="none" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="500">AST · Ruff</text>
+              <text x="310" y="254" text-anchor="middle" class="svg-small" fill="#5D6B82" stroke="none" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="500">Bandit</text>
             </g>
-            <g class="diagram-node diagram-quality">
-              <rect x="370" y="176" width="200" height="104" rx="16"/>
-              <text x="470" y="207" text-anchor="middle" class="svg-label">Malas prácticas</text>
-              <text x="470" y="232" text-anchor="middle" class="svg-small">BP001–BP007</text>
-              <text x="470" y="254" text-anchor="middle" class="svg-small">Radon + Ruff</text>
+            <g class="diagram-node diagram-quality" fill="#E7F7F0" stroke="#15966B" stroke-width="2" stroke-linecap="round">
+              <rect x="370" y="176" width="200" height="104" rx="16" fill="#E7F7F0" stroke="#15966B" stroke-width="2"/>
+              <text x="470" y="207" text-anchor="middle" class="svg-label" fill="#172B45" stroke="none" font-family="Source Sans 3, sans-serif" font-size="17" font-weight="700">Malas prácticas</text>
+              <text x="470" y="232" text-anchor="middle" class="svg-small" fill="#5D6B82" stroke="none" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="500">BP001–BP007</text>
+              <text x="470" y="254" text-anchor="middle" class="svg-small" fill="#5D6B82" stroke="none" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="500">Radon + Ruff</text>
             </g>
-            <g class="diagram-links">
+            <g class="diagram-links" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" marker-end="url(#portal-arrow)">
               <path d="M150 280 L260 350"/>
               <path d="M310 280 L310 350"/>
               <path d="M470 280 L360 350"/>
             </g>
-            <g class="diagram-output">
-              <rect x="205" y="350" width="210" height="64" rx="14"/>
-              <text x="310" y="377" text-anchor="middle" class="svg-label">Informe consolidado</text>
-              <text x="310" y="399" text-anchor="middle" class="svg-small">JSON · CSV · filtros</text>
+            <g class="diagram-output" fill="#0B1F3A" stroke="#0B1F3A" stroke-width="2" stroke-linecap="round">
+              <rect x="205" y="350" width="210" height="64" rx="14" fill="#0B1F3A" stroke="#0B1F3A" stroke-width="2"/>
+              <text x="310" y="377" text-anchor="middle" class="svg-label" fill="#FFFFFF" stroke="none" font-family="Source Sans 3, sans-serif" font-size="17" font-weight="700">Informe consolidado</text>
+              <text x="310" y="399" text-anchor="middle" class="svg-small" fill="#DCE9FA" stroke="none" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="500">JSON · CSV · filtros</text>
             </g>
-            <text x="310" y="424" text-anchor="middle" class="svg-caption">sin ejecución · sin envío externo</text>
+            <text x="310" y="424" text-anchor="middle" class="svg-caption" fill="#5D6B82" stroke="none" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="500">sin ejecución · sin envío externo</text>
           </svg>
           <figcaption>Diagrama original: las tres lentes son independientes y comparten un único esquema de hallazgos.</figcaption>
         </figure>
@@ -349,79 +357,79 @@
           <svg class="diagram diagram--wide" viewBox="0 0 1200 560" role="img" aria-labelledby="arch-svg-title arch-svg-desc">
             <title id="arch-svg-title">Arquitectura del laboratorio de análisis estático</title>
             <desc id="arch-svg-desc">Desde la interfaz Streamlit, las fuentes pasan por validación y sandbox temporal; tres motores producen hallazgos que se consolidan y exportan.</desc>
-            <g class="arch-lane">
-              <rect x="30" y="40" width="180" height="90" rx="14"/>
-              <text x="120" y="76" text-anchor="middle" class="svg-label">Interfaz</text>
-              <text x="120" y="100" text-anchor="middle" class="svg-small">app.py · Streamlit</text>
+            <g class="arch-lane" fill="#EAF2FF" stroke="#2563EB" stroke-width="2" stroke-linecap="round">
+              <rect x="30" y="40" width="180" height="90" rx="14" fill="#EAF2FF" stroke="#2563EB" stroke-width="2"/>
+              <text x="120" y="76" text-anchor="middle" class="svg-label" fill="#172B45" stroke="none" font-family="Source Sans 3, sans-serif" font-size="17" font-weight="700">Interfaz</text>
+              <text x="120" y="100" text-anchor="middle" class="svg-small" fill="#5D6B82" stroke="none" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="500">app.py · Streamlit</text>
             </g>
-            <g class="arch-lane">
-              <rect x="270" y="40" width="200" height="90" rx="14"/>
-              <text x="370" y="76" text-anchor="middle" class="svg-label">Validación</text>
-              <text x="370" y="100" text-anchor="middle" class="svg-small">file_manager.py</text>
+            <g class="arch-lane" fill="#EAF2FF" stroke="#2563EB" stroke-width="2" stroke-linecap="round">
+              <rect x="270" y="40" width="200" height="90" rx="14" fill="#EAF2FF" stroke="#2563EB" stroke-width="2"/>
+              <text x="370" y="76" text-anchor="middle" class="svg-label" fill="#172B45" stroke="none" font-family="Source Sans 3, sans-serif" font-size="17" font-weight="700">Validación</text>
+              <text x="370" y="100" text-anchor="middle" class="svg-small" fill="#5D6B82" stroke="none" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="500">file_manager.py</text>
             </g>
-            <g class="arch-lane">
-              <rect x="530" y="40" width="220" height="90" rx="14"/>
-              <text x="640" y="76" text-anchor="middle" class="svg-label">Orquestación</text>
-              <text x="640" y="100" text-anchor="middle" class="svg-small">analyzer.py · tempdir</text>
+            <g class="arch-lane" fill="#EAF2FF" stroke="#2563EB" stroke-width="2" stroke-linecap="round">
+              <rect x="530" y="40" width="220" height="90" rx="14" fill="#EAF2FF" stroke="#2563EB" stroke-width="2"/>
+              <text x="640" y="76" text-anchor="middle" class="svg-label" fill="#172B45" stroke="none" font-family="Source Sans 3, sans-serif" font-size="17" font-weight="700">Orquestación</text>
+              <text x="640" y="100" text-anchor="middle" class="svg-small" fill="#5D6B82" stroke="none" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="500">analyzer.py · tempdir</text>
             </g>
-            <g class="arch-lane">
-              <rect x="810" y="40" width="170" height="90" rx="14"/>
-              <text x="895" y="76" text-anchor="middle" class="svg-label">Consolidación</text>
-              <text x="895" y="100" text-anchor="middle" class="svg-small">result_manager.py</text>
+            <g class="arch-lane" fill="#EAF2FF" stroke="#2563EB" stroke-width="2" stroke-linecap="round">
+              <rect x="810" y="40" width="170" height="90" rx="14" fill="#EAF2FF" stroke="#2563EB" stroke-width="2"/>
+              <text x="895" y="76" text-anchor="middle" class="svg-label" fill="#172B45" stroke="none" font-family="Source Sans 3, sans-serif" font-size="17" font-weight="700">Consolidación</text>
+              <text x="895" y="100" text-anchor="middle" class="svg-small" fill="#5D6B82" stroke="none" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="500">result_manager.py</text>
             </g>
-            <g class="arch-lane">
-              <rect x="1030" y="40" width="140" height="90" rx="14"/>
-              <text x="1100" y="76" text-anchor="middle" class="svg-label">Informes</text>
-              <text x="1100" y="100" text-anchor="middle" class="svg-small">JSON · CSV</text>
+            <g class="arch-lane" fill="#EAF2FF" stroke="#2563EB" stroke-width="2" stroke-linecap="round">
+              <rect x="1030" y="40" width="140" height="90" rx="14" fill="#EAF2FF" stroke="#2563EB" stroke-width="2"/>
+              <text x="1100" y="76" text-anchor="middle" class="svg-label" fill="#172B45" stroke="none" font-family="Source Sans 3, sans-serif" font-size="17" font-weight="700">Informes</text>
+              <text x="1100" y="100" text-anchor="middle" class="svg-small" fill="#5D6B82" stroke="none" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="500">JSON · CSV</text>
             </g>
-            <g class="arch-arrows">
+            <g class="arch-arrows" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" marker-end="url(#portal-arrow)">
               <path d="M210 85 L270 85"/>
               <path d="M470 85 L530 85"/>
               <path d="M750 85 L810 85"/>
               <path d="M980 85 L1030 85"/>
             </g>
-            <g class="arch-subtitle">
-              <text x="640" y="168" text-anchor="middle" class="svg-caption">motores seleccionados desde el orquestador</text>
+            <g class="arch-subtitle" fill="#5D6B82" stroke="none">
+              <text x="640" y="168" text-anchor="middle" class="svg-caption" fill="#5D6B82" stroke="none" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="500">motores seleccionados desde el orquestador</text>
             </g>
-            <g class="arch-engine arch-engine--ai">
-              <rect x="90" y="200" width="300" height="130" rx="16"/>
-              <text x="240" y="234" text-anchor="middle" class="svg-label">Motor de IA</text>
-              <text x="240" y="262" text-anchor="middle" class="svg-small">feature_extractor · classifier</text>
-              <text x="240" y="286" text-anchor="middle" class="svg-small">AI000–AI009 · ML opcional</text>
-              <text x="240" y="310" text-anchor="middle" class="svg-small">indicios / sin_indicios / insuficiente</text>
+            <g class="arch-engine arch-engine--ai" fill="#F4EEFF" stroke="#7C3AED" stroke-width="2" stroke-linecap="round">
+              <rect x="90" y="200" width="300" height="130" rx="16" fill="#F4EEFF" stroke="#7C3AED" stroke-width="2"/>
+              <text x="240" y="234" text-anchor="middle" class="svg-label" fill="#172B45" stroke="none" font-family="Source Sans 3, sans-serif" font-size="17" font-weight="700">Motor de IA</text>
+              <text x="240" y="262" text-anchor="middle" class="svg-small" fill="#5D6B82" stroke="none" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="500">feature_extractor · classifier</text>
+              <text x="240" y="286" text-anchor="middle" class="svg-small" fill="#5D6B82" stroke="none" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="500">AI000–AI009 · ML opcional</text>
+              <text x="240" y="310" text-anchor="middle" class="svg-small" fill="#5D6B82" stroke="none" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="500">indicios / sin_indicios / insuficiente</text>
             </g>
-            <g class="arch-engine arch-engine--errors">
-              <rect x="450" y="200" width="300" height="130" rx="16"/>
-              <text x="600" y="234" text-anchor="middle" class="svg-label">Motor de errores</text>
-              <text x="600" y="262" text-anchor="middle" class="svg-small">AST · Ruff · Bandit</text>
-              <text x="600" y="286" text-anchor="middle" class="svg-small">sintaxis · nombres · seguridad</text>
-              <text x="600" y="310" text-anchor="middle" class="svg-small">subprocess controlado</text>
+            <g class="arch-engine arch-engine--errors" fill="#FDECEC" stroke="#DC4545" stroke-width="2" stroke-linecap="round">
+              <rect x="450" y="200" width="300" height="130" rx="16" fill="#FDECEC" stroke="#DC4545" stroke-width="2"/>
+              <text x="600" y="234" text-anchor="middle" class="svg-label" fill="#172B45" stroke="none" font-family="Source Sans 3, sans-serif" font-size="17" font-weight="700">Motor de errores</text>
+              <text x="600" y="262" text-anchor="middle" class="svg-small" fill="#5D6B82" stroke="none" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="500">AST · Ruff · Bandit</text>
+              <text x="600" y="286" text-anchor="middle" class="svg-small" fill="#5D6B82" stroke="none" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="500">sintaxis · nombres · seguridad</text>
+              <text x="600" y="310" text-anchor="middle" class="svg-small" fill="#5D6B82" stroke="none" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="500">subprocess controlado</text>
             </g>
-            <g class="arch-engine arch-engine--quality">
-              <rect x="810" y="200" width="300" height="130" rx="16"/>
-              <text x="960" y="234" text-anchor="middle" class="svg-label">Motor de malas prácticas</text>
-              <text x="960" y="262" text-anchor="middle" class="svg-small">AST propio · Radon · Ruff</text>
-              <text x="960" y="286" text-anchor="middle" class="svg-small">BP001–BP007 · CC · MI</text>
-              <text x="960" y="310" text-anchor="middle" class="svg-small">mantenibilidad</text>
+            <g class="arch-engine arch-engine--quality" fill="#E7F7F0" stroke="#15966B" stroke-width="2" stroke-linecap="round">
+              <rect x="810" y="200" width="300" height="130" rx="16" fill="#E7F7F0" stroke="#15966B" stroke-width="2"/>
+              <text x="960" y="234" text-anchor="middle" class="svg-label" fill="#172B45" stroke="none" font-family="Source Sans 3, sans-serif" font-size="17" font-weight="700">Motor de malas prácticas</text>
+              <text x="960" y="262" text-anchor="middle" class="svg-small" fill="#5D6B82" stroke="none" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="500">AST propio · Radon · Ruff</text>
+              <text x="960" y="286" text-anchor="middle" class="svg-small" fill="#5D6B82" stroke="none" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="500">BP001–BP007 · CC · MI</text>
+              <text x="960" y="310" text-anchor="middle" class="svg-small" fill="#5D6B82" stroke="none" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="500">mantenibilidad</text>
             </g>
-            <g class="arch-arrows">
+            <g class="arch-arrows" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" marker-end="url(#portal-arrow)">
               <path d="M640 130 L640 172 L240 172 L240 200"/>
               <path d="M640 130 L600 200"/>
               <path d="M640 130 L640 172 L960 172 L960 200"/>
             </g>
-            <g class="arch-output">
-              <rect x="330" y="390" width="540" height="110" rx="16"/>
-              <text x="600" y="424" text-anchor="middle" class="svg-label">AnalysisResult + AiReport</text>
-              <text x="600" y="452" text-anchor="middle" class="svg-small">findings deduplicados · resumen de severidades · recomendaciones</text>
-              <text x="600" y="478" text-anchor="middle" class="svg-small">TemporaryDirectory eliminado al finalizar</text>
+            <g class="arch-output" fill="#0B1F3A" stroke="#0B1F3A" stroke-width="2" stroke-linecap="round">
+              <rect x="330" y="390" width="540" height="110" rx="16" fill="#0B1F3A" stroke="#0B1F3A" stroke-width="2"/>
+              <text x="600" y="424" text-anchor="middle" class="svg-label" fill="#FFFFFF" stroke="none" font-family="Source Sans 3, sans-serif" font-size="17" font-weight="700">AnalysisResult + AiReport</text>
+              <text x="600" y="452" text-anchor="middle" class="svg-small" fill="#DCE9FA" stroke="none" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="500">findings deduplicados · resumen de severidades · recomendaciones</text>
+              <text x="600" y="478" text-anchor="middle" class="svg-small" fill="#DCE9FA" stroke="none" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="500">TemporaryDirectory eliminado al finalizar</text>
             </g>
-            <g class="arch-arrows">
+            <g class="arch-arrows" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" marker-end="url(#portal-arrow)">
               <path d="M240 330 L400 390"/>
               <path d="M600 330 L600 390"/>
               <path d="M960 330 L800 390"/>
               <path d="M895 130 L895 168 L1100 168 L1100 330"/>
             </g>
-            <text x="600" y="535" text-anchor="middle" class="svg-caption">El código del usuario no se ejecuta, no se importa y no se envía a servicios externos.</text>
+            <text x="600" y="535" text-anchor="middle" class="svg-caption" fill="#5D6B82" stroke="none" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="500">El código del usuario no se ejecuta, no se importa y no se envía a servicios externos.</text>
           </svg>
           <figcaption>Diagrama original basado en los módulos reales del repositorio.</figcaption>
         </figure>
@@ -488,32 +496,32 @@
           <svg class="diagram diagram--medium" viewBox="0 0 900 280" role="img" aria-labelledby="ia-svg-title ia-svg-desc">
             <title id="ia-svg-title">Flujo del motor de indicios de IA</title>
             <desc id="ia-svg-desc">El código se convierte en características, se evalúan umbrales, se calcula un estado y se muestra una advertencia.</desc>
-            <g class="ia-flow">
-              <rect x="30" y="95" width="160" height="90" rx="14"/>
-              <text x="110" y="130" text-anchor="middle" class="svg-label">Código</text>
-              <text x="110" y="154" text-anchor="middle" class="svg-small">UTF-8 validado</text>
+            <g class="ia-flow" fill="#EAF2FF" stroke="#2563EB" stroke-width="2" stroke-linecap="round">
+              <rect x="30" y="95" width="160" height="90" rx="14" fill="#EAF2FF" stroke="#2563EB" stroke-width="2"/>
+              <text x="110" y="130" text-anchor="middle" class="svg-label" fill="#172B45" stroke="none" font-family="Source Sans 3, sans-serif" font-size="17" font-weight="700">Código</text>
+              <text x="110" y="154" text-anchor="middle" class="svg-small" fill="#5D6B82" stroke="none" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="500">UTF-8 validado</text>
             </g>
-            <g class="ia-flow">
-              <rect x="230" y="95" width="180" height="90" rx="14"/>
-              <text x="320" y="130" text-anchor="middle" class="svg-label">Características</text>
-              <text x="320" y="154" text-anchor="middle" class="svg-small">AST + texto</text>
+            <g class="ia-flow" fill="#EAF2FF" stroke="#2563EB" stroke-width="2" stroke-linecap="round">
+              <rect x="230" y="95" width="180" height="90" rx="14" fill="#EAF2FF" stroke="#2563EB" stroke-width="2"/>
+              <text x="320" y="130" text-anchor="middle" class="svg-label" fill="#172B45" stroke="none" font-family="Source Sans 3, sans-serif" font-size="17" font-weight="700">Características</text>
+              <text x="320" y="154" text-anchor="middle" class="svg-small" fill="#5D6B82" stroke="none" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="500">AST + texto</text>
             </g>
-            <g class="ia-flow">
-              <rect x="450" y="95" width="180" height="90" rx="14"/>
-              <text x="540" y="130" text-anchor="middle" class="svg-label">Umbrales</text>
-              <text x="540" y="154" text-anchor="middle" class="svg-small">AI001–AI009</text>
+            <g class="ia-flow" fill="#EAF2FF" stroke="#2563EB" stroke-width="2" stroke-linecap="round">
+              <rect x="450" y="95" width="180" height="90" rx="14" fill="#EAF2FF" stroke="#2563EB" stroke-width="2"/>
+              <text x="540" y="130" text-anchor="middle" class="svg-label" fill="#172B45" stroke="none" font-family="Source Sans 3, sans-serif" font-size="17" font-weight="700">Umbrales</text>
+              <text x="540" y="154" text-anchor="middle" class="svg-small" fill="#5D6B82" stroke="none" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="500">AI001–AI009</text>
             </g>
-            <g class="ia-flow">
-              <rect x="670" y="40" width="190" height="80" rx="14"/>
-              <text x="765" y="72" text-anchor="middle" class="svg-label">Estado</text>
-              <text x="765" y="96" text-anchor="middle" class="svg-small">indicios / sin / insuficiente</text>
+            <g class="ia-flow" fill="#EAF2FF" stroke="#2563EB" stroke-width="2" stroke-linecap="round">
+              <rect x="670" y="40" width="190" height="80" rx="14" fill="#EAF2FF" stroke="#2563EB" stroke-width="2"/>
+              <text x="765" y="72" text-anchor="middle" class="svg-label" fill="#172B45" stroke="none" font-family="Source Sans 3, sans-serif" font-size="17" font-weight="700">Estado</text>
+              <text x="765" y="96" text-anchor="middle" class="svg-small" fill="#5D6B82" stroke="none" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="500">indicios / sin / insuficiente</text>
             </g>
-            <g class="ia-flow ia-flow--warning">
-              <rect x="670" y="160" width="190" height="80" rx="14"/>
-              <text x="765" y="192" text-anchor="middle" class="svg-label">Advertencia</text>
-              <text x="765" y="216" text-anchor="middle" class="svg-small">no demuestra autoría</text>
+            <g class="ia-flow ia-flow--warning" fill="#FDECEC" stroke="#DC4545" stroke-width="2" stroke-linecap="round">
+              <rect x="670" y="160" width="190" height="80" rx="14" fill="#FDECEC" stroke="#DC4545" stroke-width="2"/>
+              <text x="765" y="192" text-anchor="middle" class="svg-label" fill="#172B45" stroke="none" font-family="Source Sans 3, sans-serif" font-size="17" font-weight="700">Advertencia</text>
+              <text x="765" y="216" text-anchor="middle" class="svg-small" fill="#5D6B82" stroke="none" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="500">no demuestra autoría</text>
             </g>
-            <g class="arch-arrows">
+            <g class="arch-arrows" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" marker-end="url(#portal-arrow)">
               <path d="M190 140 L230 140"/>
               <path d="M410 140 L450 140"/>
               <path d="M630 140 L670 80"/>
